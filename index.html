@@ -1,0 +1,1881 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adaptación RGP — Curva base, diámetro y sagita</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F4F7F7;
+    --panel:#FFFFFF;
+    --border:#D7E1E1;
+    --border-soft:#E7EEED;
+    --ink:#132528;
+    --ink-soft:#54686B;
+    --ink-faint:#8CA0A2;
+    --teal:#0E6E6E;
+    --teal-deep:#0A4E4E;
+    --teal-tint:#E4F1F0;
+    --copper:#B5541C;
+    --copper-tint:#FBEBE1;
+    --green:#2E7D4F;
+    --green-tint:#E6F3EA;
+    --amber:#9A6B00;
+    --amber-tint:#FBF1DC;
+    --red:#B23A3A;
+    --red-tint:#FBE8E8;
+    --sans: 'IBM Plex Sans', -apple-system, sans-serif;
+    --mono: 'IBM Plex Mono', 'SFMono-Regular', monospace;
+  }
+  :root[data-theme="dark"]{
+    --bg:#0E1517;
+    --panel:#172123;
+    --border:#2B3B3B;
+    --border-soft:#202E2E;
+    --ink:#E7F1EF;
+    --ink-soft:#9FB3B0;
+    --ink-faint:#6E8482;
+    --teal:#34ABA1;
+    --teal-deep:#0A4E4E;
+    --teal-tint:#153029;
+    --copper:#E0894C;
+    --copper-tint:#2E2013;
+    --green:#4EAE78;
+    --green-tint:#122A1D;
+    --amber:#D2A23F;
+    --amber-tint:#302708;
+    --red:#DB6D6B;
+    --red-tint:#301616;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--sans);
+    line-height:1.45;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--teal-deep);}
+
+  /* ---- Header / ruler motif ---- */
+  .ruler{
+    height:14px;
+    background-image: repeating-linear-gradient(90deg, var(--teal-deep) 0 1px, transparent 1px 8px),
+                       repeating-linear-gradient(90deg, var(--teal-deep) 0 1.5px, transparent 1.5px 40px);
+    background-size: 8px 7px, 40px 14px;
+    background-position: left top, left bottom;
+    background-repeat: repeat-x;
+    opacity:.55;
+  }
+  header{
+    background: var(--teal-deep);
+    color:#EAF4F3;
+    padding:30px 28px 26px;
+  }
+  header .inner{max-width:1480px;margin:0 auto;}
+  header h1{
+    font-size:clamp(22px,3vw,30px);
+    margin:0 0 6px;
+    font-weight:600;
+    letter-spacing:.2px;
+  }
+  header p{
+    margin:0;
+    color:#BFE0DC;
+    font-size:14.5px;
+  }
+
+  main{max-width:1480px;margin:0 auto;padding:26px 28px 80px;}
+
+  .layout{
+    display:grid;
+    grid-template-columns: 340px 1fr;
+    gap:22px;
+    align-items:start;
+  }
+  @media (max-width: 1000px){
+    .layout{grid-template-columns:1fr;}
+  }
+
+  /* ---- Panels ---- */
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:3px;
+  }
+  .panel + .panel{margin-top:22px;}
+  .panel-head{
+    padding:14px 18px;
+    border-bottom:1px solid var(--border-soft);
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:10px;
+  }
+  .panel-head h2{
+    margin:0;
+    font-size:15px;
+    font-weight:600;
+    color:var(--teal-deep);
+  }
+  .panel-head .hint{font-size:12px;color:var(--ink-faint);}
+  .panel-body{padding:18px;}
+
+  /* ---- Form controls ---- */
+  label{
+    display:block;
+    font-size:12.5px;
+    font-weight:500;
+    color:var(--ink-soft);
+    margin-bottom:5px;
+  }
+  .field{margin-bottom:15px;}
+  .field .live{
+    font-family:var(--mono);
+    font-size:11.5px;
+    color:var(--ink-faint);
+    margin-top:4px;
+  }
+  input[type=number], input[type=text], textarea, select{
+    width:100%;
+    font-family:var(--mono);
+    font-size:14px;
+    padding:8px 10px;
+    border:1px solid var(--border);
+    border-radius:2px;
+    background:var(--bg);
+    color:var(--ink);
+  }
+  textarea{font-family:var(--mono); resize:vertical; min-height:90px;}
+  input:focus, textarea:focus, select:focus, button:focus{
+    outline:2px solid var(--teal);
+    outline-offset:1px;
+  }
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+
+  fieldset{border:none; padding:0; margin:0 0 15px;}
+  .philo-choice{display:flex; flex-direction:column; gap:8px;}
+  .philo-opt{
+    border:1px solid var(--border);
+    border-radius:2px;
+    padding:9px 11px;
+    cursor:pointer;
+    font-size:13px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .philo-opt:has(input:checked){
+    border-color:var(--teal);
+    background:var(--teal-tint);
+  }
+  .philo-opt input{margin:0;}
+  .philo-opt .desc{display:block; font-size:11.5px; color:var(--ink-faint); font-family:var(--sans);}
+
+  details{
+    border:1px solid var(--border-soft);
+    border-radius:2px;
+    padding:2px 11px;
+    margin-bottom:15px;
+    background:var(--bg);
+  }
+  details summary{
+    cursor:pointer;
+    font-size:12.5px;
+    font-weight:500;
+    color:var(--ink-soft);
+    padding:8px 0;
+  }
+  details .field:first-of-type{margin-top:4px;}
+
+  button.primary{
+    width:100%;
+    background:var(--teal);
+    color:#fff;
+    border:none;
+    padding:11px 14px;
+    font-family:var(--sans);
+    font-weight:600;
+    font-size:14px;
+    border-radius:2px;
+    cursor:pointer;
+    letter-spacing:.1px;
+  }
+  button.primary:hover{background:var(--teal-deep);}
+  button.secondary{
+    background:#fff;
+    color:var(--teal-deep);
+    border:1px solid var(--teal);
+    padding:8px 13px;
+    font-family:var(--sans);
+    font-weight:600;
+    font-size:12.5px;
+    border-radius:2px;
+    cursor:pointer;
+  }
+  button.secondary:hover{background:var(--teal-tint);}
+
+  /* ---- Empty state ---- */
+  .empty{
+    padding:34px 18px;
+    text-align:center;
+    color:var(--ink-faint);
+    font-size:13.5px;
+  }
+
+  /* ---- Result readout ---- */
+  .readout-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+    margin-bottom:18px;
+  }
+  @media (max-width:560px){.readout-grid{grid-template-columns:1fr;}}
+  .stat{
+    border:1px solid var(--border-soft);
+    border-radius:2px;
+    padding:12px 14px;
+  }
+  .stat .label{font-size:11.5px; color:var(--ink-soft); margin-bottom:4px;}
+  .stat .value{font-family:var(--mono); font-size:20px; font-weight:600; color:var(--ink);}
+  .stat .sub{font-family:var(--mono); font-size:12px; color:var(--ink-faint); margin-top:2px;}
+
+  .headline-result{
+    border:1.5px solid var(--copper);
+    background:var(--copper-tint);
+    border-radius:2px;
+    padding:16px 18px;
+    margin-bottom:18px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:22px;
+    align-items:center;
+  }
+  .headline-result .block .label{font-size:11.5px; color:var(--copper); font-weight:600; margin-bottom:3px;}
+  .headline-result .block .value{font-family:var(--mono); font-size:24px; font-weight:600; color:var(--ink);}
+  .headline-result .block .sub{font-family:var(--mono); font-size:12px; color:var(--ink-soft);}
+
+  .flag{
+    display:inline-block;
+    font-size:11px;
+    font-weight:600;
+    padding:2px 7px;
+    border-radius:2px;
+    margin-top:6px;
+  }
+  .flag.warn{background:var(--amber-tint); color:var(--amber);}
+
+  table{width:100%; border-collapse:collapse; font-size:13px;}
+  th, td{
+    text-align:left;
+    padding:8px 10px;
+    border-bottom:1px solid var(--border-soft);
+    font-family:var(--mono);
+    white-space:nowrap;
+  }
+  th{
+    font-family:var(--sans);
+    font-weight:600;
+    font-size:11.5px;
+    color:var(--ink-soft);
+    border-bottom:1.5px solid var(--border);
+  }
+  .table-scroll{overflow-x:auto; margin:0 -2px;}
+  #altTableWrap thead tr:first-child th{background:var(--bg); text-align:center;}
+  #altTableWrap thead tr:first-child th:nth-child(2){border-left:1px solid var(--border);}
+  #altTableWrap thead tr:first-child th:nth-child(3){border-left:1px solid var(--border);}
+  #altTableWrap thead tr:last-child th:nth-child(4){border-left:1px solid var(--border);}
+  #altTableWrap td:nth-child(5){border-left:1px solid var(--border-soft);}
+  tr.ideal-row td{background:var(--teal-tint); font-weight:600;}
+  tr.ideal-row td:first-child{position:relative;}
+  #altTableWrap .pick{cursor:pointer;}
+  #altTableWrap .pick:hover{background:var(--border-soft);}
+  tr.chosen-row td{background:var(--copper-tint); font-weight:600;}
+  .row-radio{
+    display:inline-block;
+    width:10px; height:10px;
+    border-radius:50%;
+    border:1.5px solid var(--ink-faint);
+    margin-right:7px;
+    vertical-align:middle;
+  }
+  .row-radio.on{border-color:var(--copper); background:var(--copper);}
+  .philo-table-block{margin-bottom:22px;}
+  .philo-table-block:last-child{margin-bottom:0;}
+  .philo-table-block h4{font-size:12.5px; font-weight:600; color:var(--ink-soft); margin:0 0 8px;}
+  .philo-table-block table{font-size:12px;}
+  .philo-rowlabel{font-family:var(--sans); font-weight:600; color:var(--ink-soft); background:var(--bg);}
+  .philo-core{background:var(--panel); border-top:1.5px solid var(--teal); border-bottom:1.5px solid var(--teal); text-align:center;}
+  .philo-core-first{border-left:1.5px solid var(--teal);}
+  .philo-core-last{border-right:1.5px solid var(--teal);}
+  .philo-extrap{
+    background:repeating-linear-gradient(45deg, var(--border-soft), var(--border-soft) 4px, transparent 4px, transparent 8px);
+    color:var(--ink-faint);
+    font-style:italic;
+    text-align:center;
+  }
+
+  /* ---- Sub-pestañas dentro de un panel (Tabla / Matriz) ---- */
+  .sub-tabs{display:flex; gap:6px; margin-bottom:16px; border-bottom:1px solid var(--border-soft); padding-bottom:0;}
+  .sub-tab{
+    font-family:var(--sans);
+    font-weight:600;
+    font-size:12.5px;
+    padding:8px 16px;
+    border:none;
+    border-bottom:2px solid transparent;
+    background:transparent;
+    color:var(--ink-faint);
+    cursor:pointer;
+  }
+  .sub-tab.active{color:var(--teal-deep); border-bottom-color:var(--teal);}
+  .sub-tab:not(.active):hover{color:var(--ink);}
+
+  /* ---- Matriz CB × DT ---- */
+  .matrix-table{font-size:12px;}
+  .matrix-table th, .matrix-table td{padding:5px 8px; text-align:center; white-space:nowrap;}
+  .matrix-table thead th{font-family:var(--mono); font-weight:600;}
+  .mx-rowhead{font-family:var(--mono); font-weight:600; color:var(--ink-soft); background:var(--bg); text-align:right !important;}
+  .mx-cell{font-family:var(--mono); color:#152018; cursor:pointer;}
+  .mx-cell.mx-ideal{box-shadow:inset 0 0 0 2px var(--teal-deep);}
+  .mx-rowhead.mx-ideal{box-shadow:inset 0 0 0 2px var(--teal-deep);}
+  .mx-cell.mx-chosen{box-shadow:inset 0 0 0 2.5px var(--copper);}
+  .matrix-legend{display:flex; flex-wrap:wrap; gap:14px; margin:14px 0 4px; font-size:12px; color:var(--ink-soft);}
+  .legend-item{display:flex; align-items:center; gap:6px;}
+  .legend-swatch{width:14px; height:14px; border-radius:3px; display:inline-block;}
+  .legend-mark{font-size:13px; color:var(--ink-soft); display:inline-flex; align-items:center; justify-content:center; width:14px; height:14px;}
+  .mx-ideal-demo{box-shadow:inset 0 0 0 2px var(--teal-deep); border-radius:2px;}
+
+  .badge{
+    font-family:var(--sans);
+    font-size:10.5px;
+    font-weight:600;
+    padding:1px 6px;
+    border-radius:2px;
+    background:var(--teal);
+    color:#fff;
+    margin-left:6px;
+  }
+  .badge.match-good{background:var(--green);}
+  .badge.match-mid{background:var(--amber);}
+  .badge.match-bad{background:var(--red);}
+
+  .range-controls{display:flex; gap:10px; align-items:flex-end; margin-bottom:14px; flex-wrap:wrap;}
+  .range-controls .field{margin-bottom:0; width:100px;}
+
+  .diagram-wrap{
+    border:1px solid var(--border-soft);
+    border-radius:2px;
+    padding:6px 10px 2px;
+    margin-bottom:18px;
+    background:var(--bg);
+  }
+  .diagram-wrap svg{display:block; width:100%; height:auto;}
+
+  .note{
+    font-size:12px;
+    color:var(--ink-faint);
+    margin-top:12px;
+    padding-top:10px;
+    border-top:1px dashed var(--border);
+  }
+
+  footer{
+    max-width:1480px;
+    margin:0 auto;
+    padding:0 28px 50px;
+    color:var(--ink-faint);
+    font-size:12px;
+  }
+  footer .assumptions{
+    border:1px solid var(--border-soft);
+    border-radius:3px;
+    padding:16px 18px;
+    background:var(--panel);
+  }
+  footer h3{font-size:13px; color:var(--ink-soft); margin:0 0 8px;}
+  footer ul{margin:0; padding-left:18px;}
+  footer li{margin-bottom:5px;}
+
+  /* ---- Theme toggle ---- */
+  header .inner{display:flex; align-items:flex-start; justify-content:space-between; gap:20px;}
+  header .head-text{flex:1; min-width:0;}
+  #themeToggle{
+    flex-shrink:0;
+    background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.25);
+    color:#EAF4F3;
+    width:36px; height:36px;
+    border-radius:50%;
+    font-size:16px;
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    margin-top:2px;
+  }
+  #themeToggle:hover{background:rgba(255,255,255,.16);}
+
+  /* ---- Eye tabs (OD / OI) ---- */
+  .eye-tabs{
+    max-width:1480px;
+    margin:0 auto;
+    padding:18px 28px 0;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+  .eye-tabs-group{display:flex; gap:8px;}
+  .eye-tab{
+    font-family:var(--sans);
+    font-weight:600;
+    font-size:13px;
+    padding:9px 20px;
+    border:1px solid var(--border);
+    border-bottom:none;
+    border-radius:3px 3px 0 0;
+    background:var(--bg);
+    color:var(--ink-soft);
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:7px;
+    position:relative;
+    top:1px;
+  }
+  .eye-tab .dot{
+    width:6px; height:6px; border-radius:50%;
+    background:var(--border);
+    display:inline-block;
+  }
+  .eye-tab.has-data .dot{background:var(--green);}
+  .eye-tab.active{
+    background:var(--panel);
+    color:var(--teal-deep);
+    border-color:var(--border);
+    border-bottom:1px solid var(--panel);
+  }
+  .eye-tab:not(.active):hover{color:var(--ink);}
+  .clear-btn{
+    font-family:var(--sans);
+    font-weight:600;
+    font-size:12.5px;
+    padding:8px 14px;
+    border:1px solid var(--red);
+    border-radius:3px;
+    background:transparent;
+    color:var(--red);
+    cursor:pointer;
+  }
+  .clear-btn:hover{background:var(--red-tint);}
+
+  /* ---- Steppers (reemplazan las flechas nativas de type=number) ---- */
+  .stepper-wrap{position:relative; width:100%;}
+  .stepper-wrap input{padding-right:26px;}
+  .stepper-btn{
+    position:absolute;
+    right:1px;
+    width:22px;
+    height:calc(50% - 1px);
+    border:none;
+    background:transparent;
+    color:var(--ink-faint);
+    font-size:8px;
+    line-height:1;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:0;
+  }
+  .stepper-btn.up{top:1px;}
+  .stepper-btn.down{bottom:1px;}
+  .stepper-btn:hover{background:var(--border-soft); color:var(--teal);}
+</style>
+</head>
+<body>
+
+<div class="ruler"></div>
+<header>
+  <div class="inner">
+    <div class="head-text">
+      <h1>Adaptación RGP — curva base, diámetro y sagita</h1>
+      <p>Calcula la lente óptima según la filosofía de adaptación, y genera combinaciones alternativas de curva base y diámetro que conservan la misma sagita objetivo — para cuando el set de prueba está incompleto.</p>
+    </div>
+    <button id="themeToggle" type="button" title="Cambiar tema" aria-label="Cambiar tema claro/oscuro">🌙</button>
+  </div>
+</header>
+
+<div class="eye-tabs">
+  <div class="eye-tabs-group">
+    <button class="eye-tab active" id="tabOD" type="button" data-eye="OD"><span class="dot"></span>OD</button>
+    <button class="eye-tab" id="tabOI" type="button" data-eye="OI"><span class="dot"></span>OI</button>
+  </div>
+  <button class="clear-btn" id="clearBtn" type="button">Limpiar campos</button>
+</div>
+
+<main>
+  <div class="layout">
+
+    <!-- ============ INPUT PANEL ============ -->
+    <div class="panel">
+      <div class="panel-head"><h2>Datos del paciente</h2></div>
+      <div class="panel-body">
+
+        <div class="row2">
+          <div class="field">
+            <label for="rx">Esfera (D)</label>
+            <input type="text" inputmode="decimal" id="rx" placeholder="ej: +3.00">
+          </div>
+          <div class="field">
+            <label for="refCyl">Cilindro (D)</label>
+            <input type="text" inputmode="decimal" id="refCyl" placeholder="ej: -1.00">
+          </div>
+        </div>
+        <div class="field" style="max-width:200px;">
+          <label for="vertex">Distancia de vértice (mm)</label>
+          <input type="text" inputmode="decimal" id="vertex" value="12">
+        </div>
+        <div class="live" id="pLive">Potencia al plano corneal (distometría): —</div>
+
+        <div class="row2" style="margin-top:15px;">
+          <div class="field">
+            <label for="kFlat">K1 (D)</label>
+            <input type="text" inputmode="decimal" id="kFlat" value="43.00">
+          </div>
+          <div class="field">
+            <label for="kSteep">K2 (D)</label>
+            <input type="text" inputmode="decimal" id="kSteep" value="44.50">
+          </div>
+        </div>
+        <div class="live" id="astigLive">Astigmatismo corneal: — D</div>
+
+        <div class="field" style="margin-top:15px;">
+          <label for="dhiv">DHIV — diámetro horizontal del iris visible (mm)</label>
+          <input type="text" inputmode="decimal" id="dhiv" value="11.8">
+        </div>
+
+        <fieldset>
+          <label style="margin-bottom:8px;">Filosofía de adaptación</label>
+          <div class="philo-choice" id="philoChoice">
+            <label class="philo-opt">
+              <input type="radio" name="philo" value="interpalpebral" checked>
+              <span>Interpalpebral
+                <span class="desc">Alineación apical, DT = DHIV − 3.0 mm</span>
+              </span>
+            </label>
+            <label class="philo-opt">
+              <input type="radio" name="philo" value="retencion">
+              <span>Retención de párpado
+                <span class="desc">Enganche palpebral, DT = DHIV − 2.5 mm</span>
+              </span>
+            </label>
+            <label class="philo-opt">
+              <input type="radio" name="philo" value="iacle">
+              <span>IACLE
+                <span class="desc">DT fijo 9.2 mm, ajuste según astigmatismo corneal sobre 1.50 D</span>
+              </span>
+            </label>
+          </div>
+        </fieldset>
+
+        <details>
+          <summary>Parámetros avanzados</summary>
+          <div class="field">
+            <label for="kIndex">Constante queratométrica (índice 1.3375 → 337.5)</label>
+            <input type="text" inputmode="decimal" id="kIndex" value="337.5">
+          </div>
+          <div class="field">
+            <label for="ozd">Diámetro de zona a usar para la sagita (mm)</label>
+            <input type="text" id="ozd" placeholder="vacío = usar el DT elegido">
+            <div class="live">Dejar vacío para calcular la sagita sobre el diámetro total (aproximación monocurva). El DZO de pedido (DT × 0.7) se calcula aparte y no afecta este valor salvo que lo pises acá.</div>
+          </div>
+        </details>
+
+        <button class="primary" id="calcBtn">Calcular</button>
+      </div>
+    </div>
+
+    <!-- ============ RESULTS ============ -->
+    <div>
+      <div class="panel" id="resultPanel">
+        <div class="panel-head"><h2>Lente óptima</h2></div>
+        <div class="panel-body">
+          <div class="empty" id="resultEmpty">Ingresá los datos del paciente y presioná <strong>Calcular</strong> para ver la lente óptima y su sagita objetivo.</div>
+          <div id="resultContent" style="display:none;"></div>
+        </div>
+      </div>
+
+      <div class="panel" id="altPanel" style="display:none;">
+        <div class="panel-head">
+          <h2>Alternativas de curva base y diámetro</h2>
+          <span class="hint">explorá combinaciones de CB y DT</span>
+        </div>
+        <div class="panel-body">
+          <div class="sub-tabs">
+            <button class="sub-tab active" id="subTabMatrix" type="button">Matriz CB × DT</button>
+            <button class="sub-tab" id="subTabList" type="button">Tabla</button>
+          </div>
+
+          <div class="range-controls">
+            <div class="field">
+              <label for="altFrom">DT desde (mm)</label>
+              <input type="text" inputmode="decimal" id="altFrom">
+            </div>
+            <div class="field">
+              <label for="altTo">DT hasta (mm)</label>
+              <input type="text" inputmode="decimal" id="altTo">
+            </div>
+            <div class="field">
+              <label for="altStep">DT paso (mm)</label>
+              <input type="text" inputmode="decimal" id="altStep" value="0.1">
+            </div>
+            <button class="secondary" id="altUpdateBtn">Actualizar</button>
+          </div>
+
+          <div class="range-controls" id="matrixBcControls">
+            <div class="field">
+              <label for="bcFrom">CB desde (D)</label>
+              <input type="text" inputmode="decimal" id="bcFrom">
+            </div>
+            <div class="field">
+              <label for="bcTo">CB hasta (D)</label>
+              <input type="text" inputmode="decimal" id="bcTo">
+            </div>
+            <div class="field">
+              <label for="bcStep">CB paso (D)</label>
+              <input type="text" inputmode="decimal" id="bcStep" value="0.25">
+            </div>
+          </div>
+
+          <div id="altListView" style="display:none;">
+            <div id="altTableWrap"></div>
+            <p class="note">Cada fila muestra dos curvas base candidatas para ese diámetro total: <strong>preserva sagita</strong> (igual apoyo que la lente óptima, pero el menisco lagrimal puede dejar de coincidir con lo que pide la tabla) y <strong>preserva función óptica</strong> (mismo menisco que la tabla — interpolado o extrapolado según el DT —, pero la sagita se corre). Tocá la curva base de cualquiera de las dos para verla en detalle abajo, como "lente elegida".</p>
+          </div>
+
+          <div id="altMatrixView">
+            <div id="altMatrixWrap"></div>
+            <div class="matrix-legend">
+              <div class="legend-item"><span class="legend-swatch" style="background:hsl(0,58%,72%)"></span>Menos sagita que el objetivo — riesgo de toque apical (lente floja, menos tolerable)</div>
+              <div class="legend-item"><span class="legend-swatch" style="background:hsl(120,58%,72%)"></span>Sagita igual al objetivo</div>
+              <div class="legend-item"><span class="legend-swatch" style="background:hsl(180,58%,72%)"></span>Más sagita que el objetivo — riesgo periférico</div>
+              <div class="legend-item"><span class="legend-mark">◆</span>CB que pide la tabla de filosofía en ese DT (función óptica)</div>
+              <div class="legend-item"><span class="legend-mark mx-ideal-demo"></span>Celda de la lente óptima</div>
+            </div>
+            <p class="note">El número en cada celda es la potencia a pedir para esa combinación (o, sin Rx cargada, el corrimiento de sagita en µm). Tocá cualquier celda para verla en detalle abajo, como "lente elegida".</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" id="chosenPanel" style="display:none;">
+        <div class="panel-head">
+          <h2>Lente elegida</h2>
+          <button class="secondary" id="clearChosenBtn" type="button">Quitar selección</button>
+        </div>
+        <div class="panel-body" id="chosenContent"></div>
+      </div>
+
+      <div class="panel" id="stockPanel" style="display:none;">
+        <div class="panel-head"><h2>Evaluar stock disponible</h2></div>
+        <div class="panel-body">
+          <label for="stockInput">Lentes en stock — una por línea, como <code>CB, DT</code>: CB en dioptrías y DT en mm (ej: 43.25, 9.2)</label>
+          <textarea id="stockInput" placeholder="43.00, 8.8&#10;43.25, 9.0&#10;43.50, 9.2"></textarea>
+          <div style="margin-top:10px;">
+            <button class="secondary" id="stockBtn">Evaluar stock</button>
+          </div>
+          <div id="stockTableWrap" style="margin-top:16px;"></div>
+          <p class="note" id="stockNote"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer style="padding:0; margin-top:26px;">
+    <div class="assumptions">
+      <h3>Criterios usados en el cálculo — revisar y corregir si no coinciden con tu protocolo</h3>
+      <ul>
+        <li><strong>"Ajustar N"</strong> se interpreta como cerrar (curvar) la CB respecto de <strong>K1</strong>: CB(D) = K1 + N. <strong>"Aplanar N"</strong> la abre: CB(D) = K1 − N. <strong>"Sobre K"</strong>: CB(D) = K1. K1 y K2 se usan tal cual se cargan, sin reordenar ni promediar — K1 es siempre la referencia para la CB y su ajuste.</li>
+        <li>El astigmatismo corneal se calcula como |K2 − K1|, y se ubica en la banda de la tabla más cercana cuando cae en un salto entre bandas.</li>
+        <li>El DT de tabla se elige redondeando el DT ideal (DHIV − offset de la filosofía) a la columna disponible más próxima. En IACLE el DT es fijo (9.2 mm) y no depende del DHIV.</li>
+        <li>La sagita se calcula con geometría monocurva (casquete esférico) sobre el diámetro elegido: sag = r − √(r² − (DT/2)²). Un diseño multicurva real tiene una sagita algo menor por el aplanamiento periférico; usar el campo de "diámetro de zona" si se quiere aproximar eso.</li>
+        <li>Conversión D ↔ mm con índice queratométrico 1.3375 (constante 337.5) por defecto, editable en parámetros avanzados.</li>
+        <li>Las tablas de interpalpebral (DHIV−3mm) y retención (DHIV−2.5mm) son las dos imágenes provistas por la cátedra, transcriptas tal cual.</li>
+        <li><strong>IACLE</strong> (Lazon de la Jara &amp; Rojas Bernuy, <em>Imagen Óptica</em> 2008; criterio del curso de lentes de contacto IACLE): CB siempre sobre K1; sin ajuste hasta 1.50 D de astigmatismo corneal, y <strong>0.25 D de ajuste por cada 0.50 D completo de exceso</strong> sobre 1.50 D (escalonado: 1.75 D → sin ajuste, 2.00 D → 0.25 D, 2.50 D → 0.50 D, 3.00 D → 0.75 D). Se usa el texto del artículo y no la celda de 3.00 D de su Tabla 1, que dice 0.50 D pero contradice la regla y su propio ejemplo numérico. DT fijo en 9.2 mm; el DZO sigue siendo DT × 0.7 como en las otras filosofías (el artículo define el DZOP según la pupila escotópica + 1 mm, simplificado acá). Como la regla está dada solo para 9.2 mm, en "preserva función óptica" el menisco se mantiene constante al variar el DT y toda fila distinta de 9.2 mm se marca "extrapolado". Se avisa por flexión cuando el ajuste supera 0.75 D, y por astigmatismo corneal mayor a 1.75 D se sugiere sumar 0.02 mm de Ec por cada 0.75 D adicional (aviso solamente; el Ec mostrado no lo incluye). El DT de 9.6 mm que el artículo indica para aperturas palpebrales mayores a 9.5 mm no se modela como regla propia (se puede explorar en las alternativas).</li>
+        <li><strong>Potencia a pedir</strong> = P ideal − (CB en D − K1 en D), redondeada a pasos de 0.25 D (el paso habitual de fabricación). Si la CB quedó más cerrada que K1 (Ajustar), esto resta; si quedó más aplanada (Aplanar), esto suma. Se recalcula para cada alternativa y para cada lente de stock, usando la CB propia de cada una; el espesor central se calcula sobre la potencia ya redondeada, para que quede consistente con la lente que realmente se pediría.</li>
+        <li>Esfera y cilindro se cargan en cajas separadas. El cilindro solo acepta valores ≤ 0 (si se escribe positivo, se invierte automáticamente) porque el eje todavía no se usa: se trabaja con su magnitud. <strong>Distometría</strong>: P ideal = esfera / (1 − d·esfera), con d = distancia de vértice en metros (12 mm por defecto).</li>
+        <li><strong>Astigmatismo residual estimado</strong> = astigmatismo corneal + cilindro (el cilindro entra con su signo, siempre ≤ 0, así que en magnitud esto resta). Sin datos de eje, es una orientación de cuánto astigmatismo puede quedar sin corregir con una lente esférica, no un cálculo vectorial exacto.</li>
+        <li><strong>Diámetro de zona óptica (DZO)</strong> = DT × 0.7. <strong>Espesor central (Ec)</strong>, a 3 decimales: negativas → 0.20 mm + P(final)×0.02; positivas → 0.20 mm + P(final)×0.01. Ambos son propiedades emergentes de la lente calculada (óptima y alternativas) — no de las lentes de stock, que son físicas y ya tienen su propia zona óptica y espesor de fábrica, aunque en la práctica real sí se le puede pedir al laboratorio una zona óptica distinta. En la tabla de alternativas, si el DT chico da Ec negativo (imposible), se recortan esas filas y se conserva solo la más cercana a 0 como límite.</li>
+        <li><strong>Preserva sagita vs. preserva función óptica</strong>: mantener la sagita constante al variar el DT no mantiene constante el menisco lagrimal (CB−K1) — son dos magnitudes derivadas de las mismas variables (radio, cuerda) que solo coinciden en el DT exacto de tabla. Por eso cada alternativa muestra dos curvas base: la que reproduce la sagita objetivo (como antes), y una segunda que reproduce el menisco que la tabla de filosofía pide para el astigmatismo del paciente, calculada por regresión lineal de esa fila de la tabla contra el DT (cuadrados mínimos sobre las columnas tabuladas). Dentro del rango de columnas de la tabla es interpolación; fuera de ese rango es extrapolación con la misma recta, marcada con la etiqueta "extrapolado" — confiar menos en esos valores cuanto más lejos del rango tabulado. Si la curva base "preserva sagita" invierte el signo del menisco respecto de la lente óptima, o lo deja por debajo de 0.25 D, se marca con "⚠ menisco": la función de anular el astigmatismo corneal por menisco puede estarse perdiendo aunque la potencia esférica siga bien compensada.</li>
+      </ul>
+
+      <h3 style="margin-top:22px;">Tablas de filosofía usadas para el ajuste, con extrapolación lineal a los costados</h3>
+      <p class="note" style="border:none; margin:0 0 10px;">Las columnas centrales (fondo sólido) son las transcriptas de las tablas de referencia y son la base clínica del cálculo. Las columnas de los costados (achuradas) son un paso de extrapolación lineal más allá de esa tabla, misma recta que usa la calculadora — se muestran para que se vea qué tan brusco es el salto, no como dato validado.</p>
+      <div id="philoTablesContainer"></div>
+    </div>
+  </footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- Datos de las tablas (transcriptos de las imágenes provistas) ----------
+  const PHILOSOPHIES = {
+    interpalpebral: {
+      name: "Interpalpebral",
+      dtOffset: 3.0,
+      columns: [8.4, 8.6, 8.8, 9.0],
+      rows: [
+        {label:"0.00 – 0.75", min:0.00, max:0.75, cells:["Ajustar 1.25","Ajustar 1.00","Ajustar 0.75","Ajustar 0.50"]},
+        {label:"1.00 – 1.75", min:1.00, max:1.75, cells:["Ajustar 1.50","Ajustar 1.25","Ajustar 1.00","Ajustar 0.75"]},
+        {label:"2.00 – 2.75", min:2.00, max:2.75, cells:["Ajustar 1.75","Ajustar 1.50","Ajustar 1.25","Ajustar 1.00"]},
+        {label:"3.00 – 3.75", min:3.00, max:3.75, cells:["Ajustar 1.75","Ajustar 1.50","Ajustar 1.50","Ajustar 1.25"]}
+      ],
+      maxAstig: 3.75
+    },
+    retencion: {
+      name: "Retención de párpado",
+      dtOffset: 2.5,
+      columns: [9.2, 9.4, 9.6, 9.8],
+      rows: [
+        {label:"0", min:0.00, max:0.00, cells:["Ajustar 0.25","Ajustar 0.25","Sobre K","Aplanar 0.25"]},
+        {label:"0.25 – 0.75", min:0.25, max:0.75, cells:["Ajustar 0.50","Ajustar 0.25","Sobre K","Aplanar 0.25"]},
+        {label:"1.00 – 1.75", min:1.00, max:1.75, cells:["Ajustar 0.75","Ajustar 0.50","Ajustar 0.25","Sobre K"]},
+        {label:"2.00 – 2.75", min:2.00, max:2.75, cells:["Ajustar 1.00","Ajustar 0.75","Ajustar 0.50","Ajustar 0.25"]},
+        {label:"3.00 – 3.75", min:3.00, max:3.75, cells:["Ajustar 1.25","Ajustar 1.00","Ajustar 0.75","Ajustar 0.50"]}
+      ],
+      maxAstig: 3.75
+    },
+    // IACLE (Lazon de la Jara & Rojas Bernuy, 2008): regla continua, no tabla por DT. La CB se ancla a K1;
+    // sin ajuste hasta 1.50 D de astigmatismo corneal, y 0.25 D de ajuste por cada 0.50 D de exceso sobre
+    // 1.50 D (escalonado, "por cada" 0.50 D completos). Vale para DT = 9.2 mm, por eso es una sola columna:
+    // la regresión sobre un único punto da pendiente 0, es decir menisco constante al variar el DT, y todo
+    // DT distinto de 9.2 se marca "extrapolado". Las bandas se generan desde la fórmula, sin huecos.
+    iacle: {
+      name: "IACLE",
+      fixedDT: 9.2,
+      columns: [9.2],
+      rows: buildIacleRows(),
+      maxAstig: 3.00,
+      flexureAdj: 0.75,
+      ecExtra: {above:1.75, stepD:0.75, mm:0.02}
+    }
+  };
+
+  function buildIacleRows(){
+    const rows = [];
+    const fmtAdj = a => a < 1e-9 ? "Sobre K" : "Ajustar " + a.toFixed(2);
+    rows.push({label:"0.00 – 1.99", min:0.00, max:1.9999, cells:[fmtAdj(0)]});
+    for(let k=1; k<=8; k++){
+      const lo = 1.50 + 0.50*k;
+      const last = (k===8);
+      rows.push({
+        label: last ? ("≥ " + lo.toFixed(2)) : (lo.toFixed(2) + " – " + (lo+0.49).toFixed(2)),
+        min: lo, max: last ? 99 : lo + 0.4999,
+        cells:[fmtAdj(0.25*k)]
+      });
+    }
+    return rows;
+  }
+
+  // Texto de la regla de DT de una filosofía (la mayoría es DHIV − offset; IACLE usa un DT fijo).
+  function dtRuleText(philo){
+    return philo.fixedDT !== undefined ? ('DT fijo ' + philo.fixedDT.toFixed(1) + ' mm') : ('DT = DHIV − ' + philo.dtOffset.toFixed(1) + ' mm');
+  }
+
+  // ---------- Óptica ----------
+  function radiusFromD(D, k){ return k / D; }
+  function dFromRadius(r, k){ return k / r; }
+  function sagFromRadiusChord(r, chord){
+    const half = chord/2;
+    const inside = r*r - half*half;
+    if(inside < 0) return null;
+    return r - Math.sqrt(inside);
+  }
+  function radiusFromSagChord(sag, chord){
+    const half = chord/2;
+    return (half*half + sag*sag) / (2*sag);
+  }
+
+  function parseAdjustment(text){
+    text = text.trim();
+    if(/^Sobre K$/i.test(text)) return {type:'sobreK', value:0, text:text};
+    let m = text.match(/Ajustar\s*([\d.]+)/i);
+    if(m) return {type:'ajustar', value:parseFloat(m[1]), text:text};
+    m = text.match(/Aplanar\s*([\d.]+)/i);
+    if(m) return {type:'aplanar', value:parseFloat(m[1]), text:text};
+    return {type:'unknown', value:0, text:text};
+  }
+
+  // Convierte {type,value} a un ajuste con signo: Ajustar=+, Aplanar=−, Sobre K/otro=0.
+  function adjustmentToSigned(adj){
+    if(adj.type === 'ajustar') return adj.value;
+    if(adj.type === 'aplanar') return -adj.value;
+    return 0;
+  }
+
+  // Cuadrados mínimos sobre puntos {x,y}. Con las columnas de DT igualmente espaciadas
+  // esto reproduce la pendiente exacta cuando la fila es perfectamente lineal (la mayoría lo es)
+  // y da el mejor ajuste promedio en las filas con algún escalón irregular.
+  function linearRegression(points){
+    const n = points.length;
+    const sumX = points.reduce((s,p)=>s+p.x,0);
+    const sumY = points.reduce((s,p)=>s+p.y,0);
+    const sumXY = points.reduce((s,p)=>s+p.x*p.y,0);
+    const sumXX = points.reduce((s,p)=>s+p.x*p.x,0);
+    const denom = n*sumXX - sumX*sumX;
+    const slope = denom === 0 ? 0 : (n*sumXY - sumX*sumY) / denom;
+    const intercept = (sumY - slope*sumX) / n;
+    return {slope, intercept};
+  }
+
+  // Modelo lineal ajuste(DT) para una fila de una tabla de filosofía, más el rango tabulado real.
+  function rowAdjustmentModel(philo, row){
+    const points = philo.columns.map((dt,i) => ({x:dt, y: adjustmentToSigned(parseAdjustment(row.cells[i]))}));
+    const {slope, intercept} = linearRegression(points);
+    return {slope, intercept, minDT: philo.columns[0], maxDT: philo.columns[philo.columns.length-1]};
+  }
+
+  // Arma, para el pie de página, las dos tablas de filosofía tal como están fundamentadas
+  // clínicamente (columnas centrales) más un paso de extrapolación lineal a cada lado,
+  // con la misma recta que usa renderAlternatives — para que se vea el método, no solo el resultado.
+  function formatSignedAdjustment(a){
+    if(a > 0.001) return 'Ajustar ' + a.toFixed(2);
+    if(a < -0.001) return 'Aplanar ' + Math.abs(a).toFixed(2);
+    return 'Sobre K';
+  }
+
+  function renderPhilosophyTablesUI(){
+    const container = document.getElementById('philoTablesContainer');
+    if(!container) return;
+
+    const html = Object.keys(PHILOSOPHIES).map(key => {
+      const philo = PHILOSOPHIES[key];
+
+      // Filosofía de una sola columna (IACLE): regla de un único DT, sin pendiente que extrapolar.
+      if(philo.columns.length < 2){
+        const rowsHtml = philo.rows.map(row => `<tr>
+          <td class="philo-rowlabel">${row.label}</td>
+          <td class="philo-core philo-core-first philo-core-last">${row.cells[0]}</td>
+        </tr>`).join('');
+        return `<div class="philo-table-block">
+          <h4>${philo.name} — ${dtRuleText(philo)} (regla del artículo, sin extrapolación lateral)</h4>
+          <div class="table-scroll"><table>
+            <thead><tr><th>Astigmatismo (D)</th><th class="philo-core philo-core-first philo-core-last">${philo.columns[0].toFixed(1)}</th></tr></thead>
+            <tbody>${rowsHtml}</tbody>
+          </table></div>
+        </div>`;
+      }
+
+      const step = philo.columns[1] - philo.columns[0];
+      const leftExtra = +(philo.columns[0] - step).toFixed(2);
+      const rightExtra = +(philo.columns[philo.columns.length-1] + step).toFixed(2);
+
+      const coreHeaderCells = philo.columns.map((dt,i) => {
+        const edge = (i===0 ? ' philo-core-first' : '') + (i===philo.columns.length-1 ? ' philo-core-last' : '');
+        return `<th class="philo-core${edge}">${dt.toFixed(1)}</th>`;
+      }).join('');
+
+      const bodyRows = philo.rows.map(row => {
+        const model = rowAdjustmentModel(philo, row);
+        const leftLabel = formatSignedAdjustment(model.slope*leftExtra + model.intercept);
+        const rightLabel = formatSignedAdjustment(model.slope*rightExtra + model.intercept);
+        const coreCells = row.cells.map((c,i) => {
+          const edge = (i===0 ? ' philo-core-first' : '') + (i===row.cells.length-1 ? ' philo-core-last' : '');
+          return `<td class="philo-core${edge}">${c}</td>`;
+        }).join('');
+        return `<tr>
+          <td class="philo-rowlabel">${row.label}</td>
+          <td class="philo-extrap">${leftLabel}</td>
+          ${coreCells}
+          <td class="philo-extrap">${rightLabel}</td>
+        </tr>`;
+      }).join('');
+
+      return `<div class="philo-table-block">
+        <h4>${philo.name} — ${dtRuleText(philo)}</h4>
+        <div class="table-scroll"><table>
+          <thead><tr>
+            <th>Astigmatismo (D)</th>
+            <th class="philo-extrap">${leftExtra.toFixed(1)}</th>
+            ${coreHeaderCells}
+            <th class="philo-extrap">${rightExtra.toFixed(1)}</th>
+          </tr></thead>
+          <tbody>${bodyRows}</tbody>
+        </table></div>
+      </div>`;
+    }).join('');
+
+    container.innerHTML = html;
+  }
+
+  function nearestIndex(arr, val){
+    let bestI = 0, bestD = Infinity;
+    arr.forEach((v,i)=>{ const d = Math.abs(v-val); if(d < bestD){ bestD = d; bestI = i; } });
+    return bestI;
+  }
+
+  function findRow(rows, astig){
+    for(const r of rows){ if(astig >= r.min - 1e-9 && astig <= r.max + 1e-9) return {row:r, inGap:false}; }
+    // cae en un hueco entre bandas o fuera de rango: usar la más cercana
+    let best = rows[0], bestD = Infinity;
+    rows.forEach(r=>{
+      const d = astig < r.min ? r.min - astig : (astig > r.max ? astig - r.max : 0);
+      if(d < bestD){ bestD = d; best = r; }
+    });
+    return {row:best, inGap:true};
+  }
+
+  // Distometría: potencia efectiva al trasladar el Rx del plano de anteojos al plano corneal.
+  function vertexPower(rxD, vertexMm){
+    if(isNaN(rxD)) return null;
+    const d = vertexMm / 1000;
+    const denom = 1 - (d * rxD);
+    if(Math.abs(denom) < 1e-6) return null;
+    return rxD / denom;
+  }
+
+  // El cilindro refractivo siempre se toma como valor ≤ 0. Si se escribe positivo, se invierte en el acto.
+  function enforceNonPositive(inputEl){
+    const v = parseFloat(inputEl.value);
+    if(!isNaN(v) && v > 0) inputEl.value = (-v).toString();
+  }
+
+  // Los campos de esfera/cilindro/zona son type="text" (para admitir un "+" inicial, que
+  // type="number" descarta), así que hay que filtrar a mano: solo signo inicial, dígitos y un punto.
+  function sanitizeDecimalInput(inputEl){
+    const original = inputEl.value;
+    let cleaned = original.replace(/[^0-9+\-.]/g, '');
+    cleaned = cleaned[0] === '+' || cleaned[0] === '-'
+      ? cleaned[0] + cleaned.slice(1).replace(/[+\-]/g, '')
+      : cleaned.replace(/[+\-]/g, '');
+    const firstDot = cleaned.indexOf('.');
+    if(firstDot !== -1){
+      cleaned = cleaned.slice(0, firstDot+1) + cleaned.slice(firstDot+1).replace(/\./g, '');
+    }
+    if(cleaned !== original) inputEl.value = cleaned;
+  }
+
+  // Variante para campos que nunca llevan signo (K1, K2, DHIV, distancia de vértice, índice, rango de alternativas):
+  // solo dígitos y un único punto decimal.
+  function sanitizePositiveDecimalInput(inputEl){
+    const original = inputEl.value;
+    let cleaned = original.replace(/[^0-9.]/g, '');
+    const firstDot = cleaned.indexOf('.');
+    if(firstDot !== -1){
+      cleaned = cleaned.slice(0, firstDot+1) + cleaned.slice(firstDot+1).replace(/\./g, '');
+    }
+    if(cleaned !== original) inputEl.value = cleaned;
+  }
+
+  // Diámetro de zona óptica de pedido.
+  function dzoFromDt(dt){ return dt * 0.7; }
+
+  // Redondea al paso de fabricación de laboratorio (0.25 D por defecto).
+  function roundToStep(v, step){
+    if(v === null || isNaN(v)) return null;
+    return Math.round(v/step) * step;
+  }
+
+  // Espesor central estimado a partir de la potencia final a pedir.
+  function centralThickness(pFinal){
+    if(pFinal === null || isNaN(pFinal)) return null;
+    return pFinal < 0 ? 0.2 + pFinal*0.02 : 0.2 + pFinal*0.01;
+  }
+
+  // ---------- Estado ----------
+  let state = null; // { kFlat, kSteep, astig, philo, dtIdeal, dtSelected, adj, bcD, bcMm, sag, kIndex, chord }
+
+  // ---------- OD / OI ----------
+  // Cada ojo guarda su propia copia de TODOS los campos del formulario más el resultado calculado,
+  // así cambiar de pestaña nunca pisa el trabajo del otro ojo.
+  let currentEye = 'OD';
+  let DEFAULT_INPUTS = null;
+  let chosenLens = null;   // lente alternativa elegida a mano, del ojo activo (null = ninguna)
+  let lastAltItems = [];   // filas actualmente mostradas en la tabla de alternativas
+  const eyeData = {
+    OD: { inputs: null, state: null, stockHTML: '', stockNote: '', chosenLens: null },
+    OI: { inputs: null, state: null, stockHTML: '', stockNote: '', chosenLens: null }
+  };
+
+  const FORM_FIELD_IDS = ['kFlat','kSteep','dhiv','rx','refCyl','vertex','kIndex','ozd','altFrom','altTo','altStep','bcFrom','bcTo','bcStep'];
+
+  function snapshotCurrentInputs(){
+    const snap = {};
+    FORM_FIELD_IDS.forEach(id => { snap[id] = document.getElementById(id).value; });
+    snap.philo = document.querySelector('input[name=philo]:checked').value;
+    snap.stockInput = document.getElementById('stockInput').value;
+    snap.altFromUserSet = document.getElementById('altFrom').dataset.userSet === '1';
+    snap.altToUserSet = document.getElementById('altTo').dataset.userSet === '1';
+    snap.bcFromUserSet = document.getElementById('bcFrom').dataset.userSet === '1';
+    snap.bcToUserSet = document.getElementById('bcTo').dataset.userSet === '1';
+    return snap;
+  }
+
+  function applyInputsToForm(snap){
+    FORM_FIELD_IDS.forEach(id => { document.getElementById(id).value = snap[id] !== undefined ? snap[id] : ''; });
+    document.querySelectorAll('input[name=philo]').forEach(r => { r.checked = (r.value === snap.philo); });
+    document.getElementById('stockInput').value = snap.stockInput || '';
+    document.getElementById('altFrom').dataset.userSet = snap.altFromUserSet ? '1' : '';
+    document.getElementById('altTo').dataset.userSet = snap.altToUserSet ? '1' : '';
+    document.getElementById('bcFrom').dataset.userSet = snap.bcFromUserSet ? '1' : '';
+    document.getElementById('bcTo').dataset.userSet = snap.bcToUserSet ? '1' : '';
+  }
+
+  function updateEyeTabsUI(){
+    ['OD','OI'].forEach(eye => {
+      const tab = document.getElementById('tab' + eye);
+      tab.classList.toggle('active', eye === currentEye);
+      tab.classList.toggle('has-data', eyeData[eye].state !== null);
+    });
+  }
+
+  function showAltSubTab(which){
+    const isList = which === 'list';
+    document.getElementById('subTabList').classList.toggle('active', isList);
+    document.getElementById('subTabMatrix').classList.toggle('active', !isList);
+    document.getElementById('altListView').style.display = isList ? '' : 'none';
+    document.getElementById('altMatrixView').style.display = isList ? 'none' : '';
+    document.getElementById('matrixBcControls').style.display = isList ? 'none' : '';
+    if(!isList && state) renderMatrix();
+  }
+
+  function switchEye(newEye){
+    if(newEye === currentEye) return;
+    eyeData[currentEye].inputs = snapshotCurrentInputs();
+    currentEye = newEye;
+    applyInputsToForm(eyeData[newEye].inputs);
+    state = eyeData[newEye].state;
+    chosenLens = eyeData[newEye].chosenLens;
+    updateEyeTabsUI();
+    showAltSubTab('matrix');
+    renderAstigLive();
+    renderPLive();
+
+    const stockWrap = document.getElementById('stockTableWrap');
+    const stockNoteEl = document.getElementById('stockNote');
+
+    if(state){
+      document.getElementById('resultEmpty').style.display = 'none';
+      document.getElementById('resultContent').style.display = '';
+      renderResult();
+      renderDiagram();
+      document.getElementById('altPanel').style.display = '';
+      document.getElementById('stockPanel').style.display = '';
+      renderAlternatives();
+      renderChosenPanel();
+      stockWrap.innerHTML = eyeData[newEye].stockHTML || '';
+      stockNoteEl.textContent = eyeData[newEye].stockNote || '';
+    } else {
+      document.getElementById('resultEmpty').style.display = '';
+      document.getElementById('resultContent').style.display = 'none';
+      document.getElementById('altPanel').style.display = 'none';
+      document.getElementById('stockPanel').style.display = 'none';
+      document.getElementById('chosenPanel').style.display = 'none';
+      stockWrap.innerHTML = '';
+      stockNoteEl.textContent = '';
+    }
+  }
+
+  function fmt(v, d){ return (v===null || v===undefined || isNaN(v)) ? '—' : v.toFixed(d); }
+
+  // Limpia el ojo activo devolviendo el formulario a los valores por defecto (como un F5),
+  // y borra el resultado calculado de ese ojo. No toca el otro ojo.
+  function clearFields(){
+    applyInputsToForm(DEFAULT_INPUTS);
+
+    state = null;
+    chosenLens = null;
+    eyeData[currentEye].state = null;
+    eyeData[currentEye].stockHTML = '';
+    eyeData[currentEye].stockNote = '';
+    eyeData[currentEye].chosenLens = null;
+    eyeData[currentEye].inputs = JSON.parse(JSON.stringify(DEFAULT_INPUTS));
+
+    updateEyeTabsUI();
+    showAltSubTab('matrix');
+    renderAstigLive();
+    renderPLive();
+    document.getElementById('resultEmpty').style.display = '';
+    document.getElementById('resultContent').style.display = 'none';
+    document.getElementById('altPanel').style.display = 'none';
+    document.getElementById('chosenPanel').style.display = 'none';
+    document.getElementById('stockPanel').style.display = 'none';
+    document.getElementById('stockTableWrap').innerHTML = '';
+    document.getElementById('stockNote').textContent = '';
+  }
+
+
+  // ---------- Cálculo principal ----------
+  function calcular(){
+    const kFlat = parseFloat(document.getElementById('kFlat').value);   // K1 — se usa tal cual, sin reordenar
+    const kSteep = parseFloat(document.getElementById('kSteep').value); // K2
+    const dhiv = parseFloat(document.getElementById('dhiv').value);
+    const kIndex = parseFloat(document.getElementById('kIndex').value) || 337.5;
+    const ozdRaw = document.getElementById('ozd').value.trim();
+    const philoKey = document.querySelector('input[name=philo]:checked').value;
+    const vertexMm = parseFloat(document.getElementById('vertex').value) || 12;
+
+    const rxRaw = document.getElementById('rx').value.trim();
+    const rx = rxRaw === '' ? null : parseFloat(rxRaw);
+    const refCylRaw = document.getElementById('refCyl').value.trim();
+    const refCyl = refCylRaw === '' ? null : parseFloat(refCylRaw);
+
+    if(isNaN(kFlat) || isNaN(kSteep) || isNaN(dhiv)){
+      alert('Revisá los datos ingresados: K1, K2 y DHIV son obligatorios.');
+      return;
+    }
+
+    const kOrderWarning = kSteep < kFlat;
+    const astig = kSteep - kFlat;              // signo tal cual, para mostrar
+    const astigMag = Math.abs(astig);          // magnitud, para ubicar la banda de tabla
+
+    const philo = PHILOSOPHIES[philoKey];
+    const dtIdeal = philo.fixedDT !== undefined ? philo.fixedDT : dhiv - philo.dtOffset;
+    const colIdx = nearestIndex(philo.columns, dtIdeal);
+    const dtSelected = philo.columns[colIdx];
+    const outOfColRange = dtIdeal < philo.columns[0] - 0.3 || dtIdeal > philo.columns[philo.columns.length-1] + 0.3;
+
+    const {row, inGap} = findRow(philo.rows, astigMag);
+    const cellText = row.cells[colIdx];
+    const adj = parseAdjustment(cellText);
+
+    // La CB y su ajuste siempre se calculan sobre K1 (kFlat), nunca sobre un promedio.
+    let bcD;
+    if(adj.type === 'ajustar') bcD = kFlat + adj.value;
+    else if(adj.type === 'aplanar') bcD = kFlat - adj.value;
+    else bcD = kFlat;
+
+    const bcMm = radiusFromD(bcD, kIndex);
+    const chord = ozdRaw !== '' && !isNaN(parseFloat(ozdRaw)) ? parseFloat(ozdRaw) : dtSelected;
+    const sag = sagFromRadiusChord(bcMm, chord);
+
+    // Distometría: Rx (plano de anteojos) → P ideal (plano corneal)
+    const pIdeal = (rx === null || isNaN(rx)) ? null : vertexPower(rx, vertexMm);
+
+    // Compensación del menisco lagrimal (regla cerrado→restar / aplanado→sumar), sobre K1:
+    // adjustFromK > 0 significa CB más cerrada que K1 (se sumó al ajustar);
+    // adjustFromK < 0 significa CB más aplanada que K1 (se restó al aplanar).
+    const adjustFromK = bcD - kFlat;
+    const pFinal = (pIdeal === null || isNaN(pIdeal)) ? null : roundToStep(pIdeal - adjustFromK, 0.25);
+
+    const dzo = dzoFromDt(dtSelected);
+    const ec = centralThickness(pFinal);
+    // Astigmatismo residual = astigmatismo corneal + cilindro (con su signo, siempre ≤0),
+    // lo que en magnitud opera como una resta. Sin datos de eje se asume el caso sin cancelación total.
+    const astigResidual = (refCyl === null || isNaN(refCyl)) ? null : astigMag + refCyl;
+
+    state = { kFlat, kSteep, astig, astigMag, kOrderWarning, philoKey, philo, dtIdeal, dtSelected, colIdx, row, inGap, adj, cellText, bcD, bcMm, sag, kIndex, chord, ozdRaw, outOfColRange, rx, refCyl, vertexMm, pIdeal, adjustFromK, pFinal, dzo, ec, astigResidual };
+    eyeData[currentEye].state = state;
+    chosenLens = null;
+    eyeData[currentEye].chosenLens = null;
+    document.getElementById('chosenPanel').style.display = 'none';
+    updateEyeTabsUI();
+
+    renderAstigLive();
+    renderPLive();
+    renderResult();
+    renderDiagram();
+    initAltRange();
+    initBcRange();
+    showAltSubTab('matrix');
+    renderAlternatives();
+    document.getElementById('altPanel').style.display = '';
+    document.getElementById('stockPanel').style.display = '';
+  }
+
+  function renderAstigLive(){
+    const kFlatIn = parseFloat(document.getElementById('kFlat').value);
+    const kSteepIn = parseFloat(document.getElementById('kSteep').value);
+    const el = document.getElementById('astigLive');
+    if(isNaN(kFlatIn) || isNaN(kSteepIn)){ el.textContent = 'Astigmatismo corneal: — D'; return; }
+    const a = Math.abs(kSteepIn - kFlatIn);
+    let txt = 'Astigmatismo corneal: ' + a.toFixed(2) + ' D  ·  K1 ≈ ' + radiusFromD(kFlatIn, 337.5).toFixed(2) + ' mm';
+    if(kSteepIn < kFlatIn) txt += '  ·  ⚠ K2 es menor que K1, revisar carga';
+    const refCylIn = parseFloat(document.getElementById('refCyl').value);
+    if(!isNaN(refCylIn)){
+      const residual = a + refCylIn;
+      txt += '  ·  astigmatismo residual estimado: ' + (residual>=0?'+':'') + residual.toFixed(2) + ' D';
+    }
+    el.textContent = txt;
+  }
+
+  function renderPLive(){
+    const rxIn = parseFloat(document.getElementById('rx').value);
+    const vertexIn = parseFloat(document.getElementById('vertex').value) || 12;
+    const el = document.getElementById('pLive');
+    if(isNaN(rxIn)){ el.textContent = 'Potencia al plano corneal (distometría): —'; return; }
+    const p = vertexPower(rxIn, vertexIn);
+    el.textContent = 'Potencia al plano corneal (distometría): ' + (p===null ? '—' : (p>=0?'+':'') + p.toFixed(2) + ' D') + ' a ' + vertexIn + ' mm de vértice';
+  }
+
+  function renderResult(){
+    document.getElementById('resultEmpty').style.display = 'none';
+    const c = document.getElementById('resultContent');
+    c.style.display = '';
+
+    const gapNote = state.inGap ? '<span class="flag warn">Astigmatismo entre bandas — se usó la banda más cercana (' + state.row.label + ' D)</span>' : '';
+    const rangeNote = state.outOfColRange ? '<span class="flag warn">DHIV ideal (' + state.dtIdeal.toFixed(2) + ' mm) fuera del rango cubierto por esta tabla — resultado extrapolado al extremo</span>' : '';
+    const highAstig = state.astigMag > state.philo.maxAstig ? '<span class="flag warn">Astigmatismo mayor a ' + state.philo.maxAstig.toFixed(2) + ' D: por encima de lo cubierto por esta filosofía' + (state.philoKey==='iacle' ? ' (último ejemplo publicado; la regla se extiende linealmente más allá)' : '') + '; evaluar diseño tórico</span>' : '';
+    // Avisos propios de IACLE (Lazon de la Jara & Rojas Bernuy, 2008): flexión por ajuste grande y espesor extra.
+    let iacleNotes = '';
+    if(state.philo.flexureAdj !== undefined && Math.abs(state.adjustFromK) > state.philo.flexureAdj + 1e-9){
+      iacleNotes += '<span class="flag warn">Ajuste de ' + fmt(Math.abs(state.adjustFromK),2) + ' D (mayor a ' + state.philo.flexureAdj.toFixed(2) + ' D): según IACLE puede flexionar la lente</span>';
+    }
+    if(state.philo.ecExtra && state.astigMag > state.philo.ecExtra.above + 1e-9){
+      const steps = Math.floor((state.astigMag - state.philo.ecExtra.above) / state.philo.ecExtra.stepD + 1e-9);
+      iacleNotes += '<span class="flag warn">IACLE: astigmatismo corneal mayor a ' + state.philo.ecExtra.above.toFixed(2) + ' D — sumar ' + state.philo.ecExtra.mm.toFixed(2) + ' mm de espesor central por cada ' + state.philo.ecExtra.stepD.toFixed(2) + ' D adicional' + (steps>0 ? ' (' + steps + ' paso' + (steps>1?'s':'') + ' completo' + (steps>1?'s':'') + ' = +' + (steps*state.philo.ecExtra.mm).toFixed(2) + ' mm sobre el Ec estimado)' : ' (todavía ningún paso completo)') + ' y preferir material de Dk alto. El Ec mostrado no incluye este ajuste.</span>';
+    }
+    const ecNote = (state.ec !== null && (state.ec < 0.10 || state.ec > 0.30)) ? '<span class="flag warn">Espesor central estimado (' + state.ec.toFixed(3) + ' mm) fuera del rango habitual de fabricación — confirmar con el laboratorio</span>' : '';
+    const residualNote = (state.astigResidual !== null && Math.abs(state.astigResidual) >= 0.75) ? '<span class="flag warn">Astigmatismo residual estimado ' + (state.astigResidual>=0?'+':'') + state.astigResidual.toFixed(2) + ' D — evaluar si una lente esférica alcanza o conviene diseño tórico</span>' : '';
+    const kOrderNote = state.kOrderWarning ? '<span class="flag warn">K2 es menor que K1 — revisá cuál valor cargaste en cada campo, K1 debería ser el meridiano más plano</span>' : '';
+
+    c.innerHTML = `
+      <div class="headline-result">
+        <div class="block">
+          <div class="label">Curva base</div>
+          <div class="value">${fmt(state.bcD,2)} D</div>
+          <div class="sub">${fmt(state.bcMm,2)} mm</div>
+        </div>
+        <div class="block">
+          <div class="label">Diámetro total</div>
+          <div class="value">${fmt(state.dtSelected,1)} mm</div>
+          <div class="sub">ideal calculado: ${fmt(state.dtIdeal,2)} mm</div>
+        </div>
+        <div class="block">
+          <div class="label">Sagita objetivo</div>
+          <div class="value">${fmt(state.sag,3)} mm</div>
+          <div class="sub">${fmt(state.sag*1000,0)} µm sobre cuerda de ${fmt(state.chord,2)} mm</div>
+        </div>
+        <div class="block">
+          <div class="label">Potencia a pedir</div>
+          <div class="value">${state.pFinal===null ? '—' : (state.pFinal>=0?'+':'') + fmt(state.pFinal,2) + ' D'}</div>
+          <div class="sub">${state.pIdeal===null ? 'ingresá P para calcularla' : fmt(state.pIdeal,2) + ' D ' + (state.adjustFromK>=0?'− ':'+ ') + fmt(Math.abs(state.adjustFromK),2) + ' D'}</div>
+        </div>
+      </div>
+
+      <div class="readout-grid">
+        <div class="stat">
+          <div class="label">Filosofía</div>
+          <div class="value" style="font-size:15px;">${state.philo.name}</div>
+          <div class="sub">${dtRuleText(state.philo)}</div>
+        </div>
+        <div class="stat">
+          <div class="label">Astigmatismo corneal</div>
+          <div class="value" style="font-size:15px;">${fmt(state.astigMag,2)} D</div>
+          <div class="sub">banda de tabla: ${state.row.label} D</div>
+        </div>
+        <div class="stat">
+          <div class="label">Instrucción de tabla</div>
+          <div class="value" style="font-size:15px;">${state.cellText}</div>
+          <div class="sub">columna DT ${fmt(state.dtSelected,1)} mm</div>
+        </div>
+        <div class="stat">
+          <div class="label">K1 usada</div>
+          <div class="value" style="font-size:15px;">${fmt(state.kFlat,2)} D</div>
+          <div class="sub">${fmt(radiusFromD(state.kFlat, state.kIndex),2)} mm</div>
+        </div>
+        <div class="stat">
+          <div class="label">Diámetro de zona óptica</div>
+          <div class="value" style="font-size:15px;">${fmt(state.dzo,2)} mm</div>
+          <div class="sub">DT × 0.7</div>
+        </div>
+        <div class="stat">
+          <div class="label">Espesor central estimado</div>
+          <div class="value" style="font-size:15px;">${state.ec===null ? '—' : fmt(state.ec,3) + ' mm'}</div>
+          <div class="sub">${state.pFinal===null ? 'requiere potencia a pedir' : (state.pFinal<0 ? '0.20 mm + P×0.02 (lente negativa)' : '0.20 mm + P×0.01 (lente positiva)')}</div>
+        </div>
+        <div class="stat">
+          <div class="label">Astigmatismo residual estimado</div>
+          <div class="value" style="font-size:15px;">${state.astigResidual===null ? '—' : (state.astigResidual>=0?'+':'') + fmt(state.astigResidual,2) + ' D'}</div>
+          <div class="sub">${state.astigResidual===null ? 'ingresá el cilindro' : 'Astigmatismo corneal + Astigmatismo refractivo'}</div>
+        </div>
+      </div>
+      ${gapNote}${rangeNote}${highAstig}${iacleNotes}${ecNote}${residualNote}${kOrderNote}
+    `;
+  }
+
+  function buildDomeArcPath(cx, cy, R, sag, halfPx){
+    // ángulo desde el ápice (arriba) hacia cada lado, hasta llegar a la cuerda
+    const theta = Math.acos(Math.max(-1, Math.min(1, 1 - sag / R)));
+    const steps = 40;
+    let d = '';
+    for(let i=0;i<=steps;i++){
+      const t = -theta + (2*theta)*(i/steps);
+      const x = cx + R*Math.sin(t);
+      const y = cy - R*Math.cos(t);
+      d += (i===0?'M':'L') + x.toFixed(2) + ',' + y.toFixed(2) + ' ';
+    }
+    return d;
+  }
+
+  function renderDiagramInto(containerEl, R, chord, sag){
+    let wrap = containerEl.querySelector(':scope > .diagram-wrap');
+    if(!wrap){
+      wrap = document.createElement('div');
+      wrap.className = 'diagram-wrap';
+      containerEl.appendChild(wrap);
+    }
+    if(sag === null){ wrap.innerHTML = '<p class="note" style="border:none;margin:8px;">No se puede graficar: el diámetro elegido es mayor que el permitido por esta curva base.</p>'; return; }
+
+    // Escala fija: el viewBox se dimensiona a partir de la geometría real (chord × sag),
+    // en vez de una caja fija donde el dibujo quedaba chico y el resto vacío.
+    const PX_PER_MM = 42;
+    const topMargin = 22;
+    const bottomSpace = 32;
+    const sideMargin = 26;
+
+    const halfPx = (chord/2) * PX_PER_MM;
+    const sagPx = sag * PX_PER_MM;
+    const Rpx = R * PX_PER_MM;
+
+    const reservedApex = Math.max(sagPx, 16); // espacio mínimo para que la línea y la etiqueta del sag entren
+    const chordY = reservedApex + topMargin;
+    const vbH = chordY + bottomSpace;
+    const vbW = halfPx*2 + sideMargin*2;
+    const cx = vbW/2;
+    const centerY = chordY + (Rpx - sagPx);
+
+    const path = buildDomeArcPath(cx, centerY, Rpx, sagPx, halfPx);
+
+    const cssVar = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    const cGrid = cssVar('--ink-faint');
+    const cLabel = cssVar('--ink-soft');
+    const cCopper = cssVar('--copper');
+    const cTeal = cssVar('--teal');
+
+    const svg = `
+    <svg viewBox="0 0 ${vbW.toFixed(1)} ${vbH.toFixed(1)}" xmlns="http://www.w3.org/2000/svg">
+      <line x1="${cx-halfPx}" y1="${chordY}" x2="${cx+halfPx}" y2="${chordY}" stroke="${cGrid}" stroke-width="1" stroke-dasharray="3 3"/>
+      <line x1="${cx-halfPx}" y1="${chordY-6}" x2="${cx-halfPx}" y2="${chordY+6}" stroke="${cGrid}" stroke-width="1.2"/>
+      <line x1="${cx+halfPx}" y1="${chordY-6}" x2="${cx+halfPx}" y2="${chordY+6}" stroke="${cGrid}" stroke-width="1.2"/>
+      <text x="${cx}" y="${chordY+20}" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="${cLabel}">DT ${chord.toFixed(2)} mm</text>
+
+      <line x1="${cx}" y1="${chordY}" x2="${cx}" y2="${chordY - sagPx}" stroke="${cCopper}" stroke-width="1.3" stroke-dasharray="2 3"/>
+      <path d="${path}" fill="none" stroke="${cTeal}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+
+      <text x="${cx+9}" y="${chordY - sagPx/2}" font-family="IBM Plex Mono" font-size="11" fill="${cCopper}">sag ${sag.toFixed(3)} mm</text>
+    </svg>`;
+    wrap.innerHTML = svg;
+  }
+
+  function renderDiagram(){
+    renderDiagramInto(document.getElementById('resultContent'), state.bcMm, state.chord, state.sag);
+  }
+
+  // ---------- Alternativas ----------
+  function initAltRange(){
+    const fromEl = document.getElementById('altFrom');
+    const toEl = document.getElementById('altTo');
+    if(fromEl.dataset.userSet !== '1') fromEl.value = (state.dtSelected - 1.0).toFixed(1);
+    if(toEl.dataset.userSet !== '1') toEl.value = (state.dtSelected + 1.0).toFixed(1);
+  }
+
+  function initBcRange(){
+    const fromEl = document.getElementById('bcFrom');
+    const toEl = document.getElementById('bcTo');
+    const center = roundToStep(state.bcD, 0.25);
+    if(fromEl.dataset.userSet !== '1') fromEl.value = (center - 1.0).toFixed(2);
+    if(toEl.dataset.userSet !== '1') toEl.value = (center + 1.0).toFixed(2);
+  }
+
+  function renderAlternatives(){
+    const from = parseFloat(document.getElementById('altFrom').value);
+    const to = parseFloat(document.getElementById('altTo').value);
+    const step = parseFloat(document.getElementById('altStep').value) || 0.2;
+    const wrap = document.getElementById('altTableWrap');
+    if(isNaN(from) || isNaN(to) || step<=0 || state.sag===null){ wrap.innerHTML=''; lastAltItems=[]; return; }
+
+    const model = rowAdjustmentModel(state.philo, state.row);
+    const signOriginal = state.adjustFromK > 1e-9 ? 1 : (state.adjustFromK < -1e-9 ? -1 : 0);
+
+    let items = [];
+    for(let dt = from; dt <= to + 1e-6; dt += step){
+      const dtR = Math.round(dt*100)/100;
+      const isIdeal = Math.abs(dtR - state.dtSelected) < step/2;
+      const isExtrapolated = dtR < model.minDT - 1e-9 || dtR > model.maxDT + 1e-9;
+
+      // Preserva sagita: misma sagita objetivo que la lente óptima, a costa de que el menisco
+      // (CB−K1) pueda dejar de coincidir con lo que pide la tabla para este astigmatismo.
+      const rNeeded = radiusFromSagChord(state.sag, dtR);
+      const dNeeded = dFromRadius(rNeeded, state.kIndex);
+      const adjSag = dNeeded - state.kFlat;
+      const pSag = state.pIdeal === null ? null : roundToStep(state.pIdeal - adjSag, 0.25);
+      const ecSag = centralThickness(pSag);
+      const signSag = adjSag > 1e-9 ? 1 : (adjSag < -1e-9 ? -1 : 0);
+      const opticFlag = (signOriginal !== 0 && signSag !== signOriginal) || Math.abs(adjSag) < 0.25;
+
+      // Preserva función óptica: CB sobre la recta ajuste(DT) de la fila de filosofía del paciente
+      // (interpolada dentro de las columnas tabuladas, extrapolada fuera de ellas), con la sagita
+      // que esa CB da en este DT calculada hacia adelante para mostrar el corrimiento.
+      // Si el DT coincide exacto con una columna de tabla, se usa ese valor tabulado tal cual en vez
+      // de la recta — en filas no perfectamente lineales la regresión no pasa exacto por ese punto,
+      // y en la fila del DT óptimo esto además garantiza que "preserva sagita" y "preserva función
+      // óptica" coincidan ahí, como tienen que coincidir por construcción.
+      const exactColIdx = state.philo.columns.findIndex(c => Math.abs(c - dtR) < 1e-6);
+      const adjTable = exactColIdx !== -1
+        ? adjustmentToSigned(parseAdjustment(state.row.cells[exactColIdx]))
+        : model.slope*dtR + model.intercept;
+      const dTable = state.kFlat + adjTable;
+      const rTable = radiusFromD(dTable, state.kIndex);
+      const sagTable = sagFromRadiusChord(rTable, dtR);
+      const pTable = state.pIdeal === null ? null : roundToStep(state.pIdeal - adjTable, 0.25);
+      const ecTable = centralThickness(pTable);
+
+      items.push({
+        dtR, isIdeal, isExtrapolated, dzoAlt: dzoFromDt(dtR), opticFlag,
+        sag: {rNeeded, dNeeded, pAlt: pSag, ecAlt: ecSag},
+        optic: {rTable, dTable, sagTable, pAlt: pTable, ecAlt: ecTable}
+      });
+    }
+
+    // El espesor central de "preserva sagita" crece de forma monótona con el DT. Si en el extremo
+    // de DT chico da negativo (imposible), se recorta esa punta y se conserva solo la fila límite
+    // como referencia — igual que antes, evaluado sobre esta columna únicamente.
+    let lastNegIdx = -1;
+    items.forEach((it, i) => { if(it.sag.ecAlt !== null && it.sag.ecAlt < 0) lastNegIdx = i; });
+    const trimmedCount = lastNegIdx >= 0 ? lastNegIdx : 0;
+    const displayItems = lastNegIdx >= 0 ? items.slice(lastNegIdx) : items;
+    lastAltItems = displayItems;
+
+    let rows = displayItems.map((it, i) => {
+      const chosenSag = chosenLens && chosenLens.variant==='sag' && Math.abs(chosenLens.dtR - it.dtR) < 1e-6;
+      const chosenOptic = chosenLens && chosenLens.variant==='optic' && Math.abs(chosenLens.dtR - it.dtR) < 1e-6;
+      const rowClass = [it.isIdeal ? 'ideal-row' : '', (chosenSag||chosenOptic) ? 'chosen-row' : ''].filter(Boolean).join(' ');
+
+      const sagEcBadge = it.sag.ecAlt!==null && it.sag.ecAlt<0 ? ' <span class="badge match-bad">límite</span>' : '';
+      const opticEcBadge = it.optic.ecAlt!==null && it.optic.ecAlt<0 ? ' <span class="badge match-bad">límite</span>' : '';
+      const opticFlagBadge = it.opticFlag ? ' <span class="badge match-bad" title="El menisco de esta columna ya no coincide en signo o magnitud con lo que pide la tabla de filosofía">⚠ menisco</span>' : '';
+      const extraBadge = it.isExtrapolated ? ' <span class="badge match-mid">extrapolado</span>' : '';
+
+      return `<tr class="${rowClass}" data-idx="${i}">
+        <td>${it.dtR.toFixed(2)} mm ${it.isIdeal ? '<span class="badge">óptima</span>' : ''}</td>
+        <td class="pick" data-variant="sag"><span class="row-radio${chosenSag?' on':''}"></span>${it.sag.dNeeded.toFixed(2)} D (${it.sag.rNeeded.toFixed(2)} mm)${opticFlagBadge}</td>
+        <td>${it.sag.pAlt===null ? '—' : (it.sag.pAlt>=0?'+':'') + it.sag.pAlt.toFixed(2) + ' D'}</td>
+        <td>${it.sag.ecAlt===null ? '—' : it.sag.ecAlt.toFixed(3) + ' mm'}${sagEcBadge}</td>
+        <td class="pick" data-variant="optic"><span class="row-radio${chosenOptic?' on':''}"></span>${it.optic.dTable.toFixed(2)} D (${it.optic.rTable.toFixed(2)} mm)${extraBadge}</td>
+        <td>${it.optic.sagTable===null ? '—' : it.optic.sagTable.toFixed(3) + ' mm'}</td>
+        <td>${it.optic.pAlt===null ? '—' : (it.optic.pAlt>=0?'+':'') + it.optic.pAlt.toFixed(2) + ' D'}</td>
+        <td>${it.optic.ecAlt===null ? '—' : it.optic.ecAlt.toFixed(3) + ' mm'}${opticEcBadge}</td>
+      </tr>`;
+    }).join('');
+
+    const trimNote = trimmedCount>0
+      ? '<p class="note" style="border:none; margin-top:10px;">Se omitieron ' + trimmedCount + ' fila(s) donde "preserva sagita" da espesor central negativo (geométricamente inviable). Se conserva la más cercana a 0 como límite de referencia.</p>'
+      : '';
+
+    wrap.innerHTML = `<div class="table-scroll"><table>
+      <thead>
+        <tr>
+          <th rowspan="2">Diámetro total</th>
+          <th colspan="3">Preserva sagita — igual apoyo</th>
+          <th colspan="4">Preserva función óptica — igual menisco</th>
+        </tr>
+        <tr>
+          <th>Curva base</th><th>Potencia</th><th>Ec</th>
+          <th>Curva base</th><th>Sagita resultante</th><th>Potencia</th><th>Ec</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table></div>${trimNote}`;
+  }
+
+  // ---------- Lente elegida ----------
+  function chooseLens(item, variant){
+    if(variant === 'sag'){
+      chosenLens = { dtR:item.dtR, variant, isExtrapolated:false, dzoAlt:item.dzoAlt,
+        bcD:item.sag.dNeeded, bcMm:item.sag.rNeeded, pAlt:item.sag.pAlt, ecAlt:item.sag.ecAlt, sagResult:state.sag };
+    } else {
+      chosenLens = { dtR:item.dtR, variant, isExtrapolated:item.isExtrapolated, dzoAlt:item.dzoAlt,
+        bcD:item.optic.dTable, bcMm:item.optic.rTable, pAlt:item.optic.pAlt, ecAlt:item.optic.ecAlt, sagResult:item.optic.sagTable };
+    }
+    eyeData[currentEye].chosenLens = chosenLens;
+    renderAlternatives(); // vuelve a pintar la tabla para que se vea la celda resaltada
+    renderChosenPanel();
+  }
+
+  function renderChosenPanel(){
+    const panel = document.getElementById('chosenPanel');
+    if(!chosenLens || !state){ panel.style.display = 'none'; return; }
+    const c = document.getElementById('chosenContent');
+    const deltaDT = chosenLens.dtR - state.dtSelected;
+    const isSag = chosenLens.variant === 'sag';
+    const sagDrift = chosenLens.sagResult===null ? null : chosenLens.sagResult - state.sag;
+
+    c.innerHTML = `
+      <div class="headline-result">
+        <div class="block">
+          <div class="label">Curva base</div>
+          <div class="value">${chosenLens.bcD.toFixed(2)} D</div>
+          <div class="sub">${chosenLens.bcMm.toFixed(2)} mm</div>
+        </div>
+        <div class="block">
+          <div class="label">Diámetro total</div>
+          <div class="value">${chosenLens.dtR.toFixed(2)} mm</div>
+          <div class="sub">${(deltaDT>=0?'+':'') + deltaDT.toFixed(2)} mm vs. óptimo${chosenLens.isExtrapolated ? ' · extrapolado' : ''}</div>
+        </div>
+        <div class="block">
+          <div class="label">${isSag ? 'Sagita objetivo' : 'Sagita resultante'}</div>
+          <div class="value">${chosenLens.sagResult===null ? '—' : fmt(chosenLens.sagResult,3) + ' mm'}</div>
+          <div class="sub">${isSag ? 'igual a la lente óptima, por construcción' : (sagDrift===null ? '—' : (sagDrift>=0?'+':'') + (sagDrift*1000).toFixed(0) + ' µm vs. la lente óptima')}</div>
+        </div>
+        <div class="block">
+          <div class="label">Potencia a pedir</div>
+          <div class="value">${chosenLens.pAlt===null ? '—' : (chosenLens.pAlt>=0?'+':'') + chosenLens.pAlt.toFixed(2) + ' D'}</div>
+          <div class="sub">recalculada para esta CB</div>
+        </div>
+      </div>
+
+      <div class="readout-grid">
+        <div class="stat">
+          <div class="label">Filosofía</div>
+          <div class="value" style="font-size:15px;">${state.philo.name}</div>
+          <div class="sub">${dtRuleText(state.philo)}</div>
+        </div>
+        <div class="stat">
+          <div class="label">Astigmatismo corneal</div>
+          <div class="value" style="font-size:15px;">${fmt(state.astigMag,2)} D</div>
+          <div class="sub">igual que en la lente óptima</div>
+        </div>
+        <div class="stat">
+          <div class="label">Instrucción de tabla</div>
+          <div class="value" style="font-size:15px;">${state.cellText}</div>
+          <div class="sub">${chosenLens.variant==='sag' ? 'de la lente óptima — esta CB se recalculó para igualar su sagita' : chosenLens.variant==='optic' ? 'de la lente óptima — esta CB ' + (chosenLens.isExtrapolated ? 'extrapola' : 'interpola') + ' la misma recta de la tabla a este DT' : 'de la lente óptima — esta combinación se eligió a mano en la matriz CB×DT, no se derivó de la tabla'}</div>
+        </div>
+        <div class="stat">
+          <div class="label">K1 usada</div>
+          <div class="value" style="font-size:15px;">${fmt(state.kFlat,2)} D</div>
+          <div class="sub">${fmt(radiusFromD(state.kFlat, state.kIndex),2)} mm</div>
+        </div>
+        <div class="stat">
+          <div class="label">Diámetro de zona óptica</div>
+          <div class="value" style="font-size:15px;">${fmt(chosenLens.dzoAlt,2)} mm</div>
+          <div class="sub">DT × 0.7</div>
+        </div>
+        <div class="stat">
+          <div class="label">Espesor central estimado</div>
+          <div class="value" style="font-size:15px;">${chosenLens.ecAlt===null ? '—' : fmt(chosenLens.ecAlt,3) + ' mm'}</div>
+          <div class="sub">${chosenLens.pAlt===null ? '—' : (chosenLens.pAlt<0 ? '0.20 mm + P×0.02 (lente negativa)' : '0.20 mm + P×0.01 (lente positiva)')}</div>
+        </div>
+        <div class="stat">
+          <div class="label">Astigmatismo residual estimado</div>
+          <div class="value" style="font-size:15px;">${state.astigResidual===null ? '—' : (state.astigResidual>=0?'+':'') + fmt(state.astigResidual,2) + ' D'}</div>
+          <div class="sub">igual que en la lente óptima</div>
+        </div>
+      </div>
+      <p class="note" style="margin-top:14px;">${chosenLens.variant==='sag'
+        ? 'Esta versión prioriza el apoyo mecánico (misma sagita que la lente óptima). El menisco lagrimal resultante puede no coincidir con lo que pide la tabla de filosofía para este astigmatismo — mirá si tiene el aviso "⚠ menisco" en la tabla de arriba.'
+        : chosenLens.variant==='optic'
+        ? 'Esta versión prioriza la función óptica (mismo menisco que pide la tabla de filosofía para este astigmatismo, ' + (chosenLens.isExtrapolated ? 'extrapolado más allá del rango tabulado' : 'interpolado dentro del rango tabulado') + '). La sagita puede haberse corrido respecto de la lente óptima — mirá la sagita resultante arriba.'
+        : 'Combinación elegida a mano en la matriz CB × DT — no prioriza ni la sagita ni el menisco de tabla en particular, es la que vos elegiste explorando la grilla.'}</p>
+    `;
+    renderDiagramInto(c, chosenLens.bcMm, chosenLens.dtR, chosenLens.sagResult);
+    panel.style.display = '';
+  }
+
+  // ---------- Matriz CB × DT ----------
+  // Escala de color continua centrada en verde puro (sagita = objetivo). Menos sagita (lente floja,
+  // riesgo de toque apical — clínicamente menos tolerable) vira a rojo; más sagita (riesgo periférico)
+  // vira a azul verdoso. Asimétrica a propósito: el lado que importa más severo llega antes al extremo.
+  function sagDeltaColor(deltaMm){
+    const maxDelta = 0.15; // mm — más allá de esto, color al tope de la escala
+    const t = Math.max(-1, Math.min(1, deltaMm / maxDelta));
+    const hue = t < 0 ? 120 + t*120 : 120 + t*60; // 0=rojo (t=-1) · 120=verde puro · 180=azul verdoso (t=+1)
+    return 'hsl(' + hue.toFixed(0) + ', 58%, 72%)';
+  }
+
+  function renderMatrix(){
+    const wrap = document.getElementById('altMatrixWrap');
+    if(!state || state.sag===null){ wrap.innerHTML=''; return; }
+    const dtFrom = parseFloat(document.getElementById('altFrom').value);
+    const dtTo = parseFloat(document.getElementById('altTo').value);
+    const dtStep = parseFloat(document.getElementById('altStep').value) || 0.2;
+    const bcFrom = parseFloat(document.getElementById('bcFrom').value);
+    const bcTo = parseFloat(document.getElementById('bcTo').value);
+    const bcStep = parseFloat(document.getElementById('bcStep').value) || 0.25;
+    if(isNaN(dtFrom)||isNaN(dtTo)||dtStep<=0||isNaN(bcFrom)||isNaN(bcTo)||bcStep<=0){ wrap.innerHTML=''; return; }
+
+    const dtRows = [];
+    for(let dt=dtFrom; dt<=dtTo+1e-6; dt+=dtStep) dtRows.push(Math.round(dt*100)/100);
+    const bcCols = [];
+    for(let bc=bcFrom; bc<=bcTo+1e-6; bc+=bcStep) bcCols.push(Math.round(bc*100)/100);
+    if(dtRows.length===0 || bcCols.length===0){ wrap.innerHTML=''; return; }
+
+    const model = rowAdjustmentModel(state.philo, state.row);
+    const idealBcCol = bcCols.reduce((best,c)=> Math.abs(c-state.bcD) < Math.abs(best-state.bcD) ? c : best, bcCols[0]);
+
+    const headerCells = bcCols.map(bc => `<th>${bc.toFixed(2)}</th>`).join('');
+
+    const bodyRows = dtRows.map(dtR => {
+      const isIdealRow = Math.abs(dtR - state.dtSelected) < dtStep/2;
+      const exactColIdx = state.philo.columns.findIndex(c => Math.abs(c-dtR)<1e-6);
+      const adjTable = exactColIdx!==-1
+        ? adjustmentToSigned(parseAdjustment(state.row.cells[exactColIdx]))
+        : model.slope*dtR + model.intercept;
+      const bcOptic = state.kFlat + adjTable;
+      const opticCol = bcCols.reduce((best,c)=> Math.abs(c-bcOptic) < Math.abs(best-bcOptic) ? c : best, bcCols[0]);
+
+      const cells = bcCols.map(bcD => {
+        const bcMm = radiusFromD(bcD, state.kIndex);
+        const sagCell = sagFromRadiusChord(bcMm, dtR);
+        const delta = sagCell===null ? null : sagCell - state.sag;
+        const adj = bcD - state.kFlat;
+        const pCell = state.pIdeal===null ? null : roundToStep(state.pIdeal - adj, 0.25);
+
+        const isOptic = Math.abs(bcD - opticCol) < 1e-6;
+        const isIdealCell = isIdealRow && Math.abs(bcD - idealBcCol) < 1e-6;
+        const isChosen = chosenLens && chosenLens.variant==='manual' && Math.abs(chosenLens.dtR-dtR)<1e-6 && Math.abs(chosenLens.bcD-bcD)<1e-6;
+
+        const bg = delta===null ? 'transparent' : sagDeltaColor(delta);
+        const title = delta===null ? 'geometría inválida para esta combinación' : ('sag ' + sagCell.toFixed(3) + ' mm (Δ ' + (delta>=0?'+':'') + (delta*1000).toFixed(0) + ' µm)');
+        const content = pCell!==null ? ((pCell>=0?'+':'')+pCell.toFixed(2)) : (delta===null ? '—' : ((delta>=0?'+':'')+(delta*1000).toFixed(0)+'µ'));
+        const cls = ['mx-cell', isIdealCell?'mx-ideal':'', isChosen?'mx-chosen':''].filter(Boolean).join(' ');
+
+        return `<td class="${cls}" data-dt="${dtR}" data-bc="${bcD}" style="background:${bg}" title="${title}">${isOptic?'◆ ':''}${content}</td>`;
+      }).join('');
+
+      return `<tr><th class="mx-rowhead${isIdealRow?' mx-ideal':''}">${dtR.toFixed(2)}</th>${cells}</tr>`;
+    }).join('');
+
+    wrap.innerHTML = `<div class="table-scroll"><table class="matrix-table">
+      <thead><tr><th>DT ＼ CB</th>${headerCells}</tr></thead>
+      <tbody>${bodyRows}</tbody>
+    </table></div>`;
+  }
+
+  function chooseGridCell(dtR, bcD){
+    const bcMm = radiusFromD(bcD, state.kIndex);
+    const sagResult = sagFromRadiusChord(bcMm, dtR);
+    const adj = bcD - state.kFlat;
+    const pAlt = state.pIdeal === null ? null : roundToStep(state.pIdeal - adj, 0.25);
+    const ecAlt = centralThickness(pAlt);
+    chosenLens = { dtR, variant:'manual', isExtrapolated:false, dzoAlt: dzoFromDt(dtR),
+      bcD, bcMm, pAlt, ecAlt, sagResult };
+    eyeData[currentEye].chosenLens = chosenLens;
+    renderMatrix();
+    renderChosenPanel();
+  }
+
+  // ---------- Stock ----------
+  function evaluarStock(){
+    if(!state || state.sag===null){ return; }
+    const raw = document.getElementById('stockInput').value;
+    const lines = raw.split('\n').map(l=>l.trim()).filter(l=>l.length>0);
+    let parsed = [];
+    let skipped = 0, outOfRange = 0;
+    lines.forEach(line=>{
+      const parts = line.split(/[,xX;\t]+/).map(p=>parseFloat(p.trim().replace(',', '.')));
+      if(parts.length>=2 && !isNaN(parts[0]) && !isNaN(parts[1])){
+        // CB ingresada en dioptrías: fuera de 30–60 D casi seguro es un valor en mm cargado por costumbre
+        if(parts[0] < 30 || parts[0] > 60){ outOfRange++; return; }
+        // DT en mm: fuera de 5–15 mm suele ser un decimal con coma mal separado (ej. "43,25, 9.2")
+        if(parts[1] < 5 || parts[1] > 15){ skipped++; return; }
+        parsed.push({bcD:parts[0], dt:parts[1]});
+      } else {
+        skipped++;
+      }
+    });
+
+    if(parsed.length===0){
+      document.getElementById('stockTableWrap').innerHTML = '<p class="note" style="border:none;">Todavía no ingresaste lentes válidas. Formato: <code>CB, DT</code> por línea, con la CB en dioptrías (entre 30 y 60 D) y el DT en mm, por ejemplo <code>43.25, 9.2</code>.</p>';
+      document.getElementById('stockNote').textContent = outOfRange>0 ? outOfRange + ' línea(s) con CB fuera de 30–60 D omitida(s): la CB se ingresa en dioptrías, no en mm.' : '';
+      return;
+    }
+
+    parsed = parsed.map(p=>{
+      const bc = radiusFromD(p.bcD, state.kIndex);
+      const sagActual = sagFromRadiusChord(bc, p.dt);
+      const deltaUm = sagActual===null ? null : Math.abs(sagActual - state.sag)*1000;
+      const bcD_p = p.bcD;
+      const adj_p = bcD_p - state.kFlat;
+      const pFinal_p = state.pIdeal === null ? null : roundToStep(state.pIdeal - adj_p, 0.25);
+      return {...p, bc, sagActual, deltaUm, bcD_p, pFinal_p};
+    });
+
+    parsed.sort((a,b)=>{
+      if(a.deltaUm===null) return 1;
+      if(b.deltaUm===null) return -1;
+      return a.deltaUm - b.deltaUm;
+    });
+
+    let rows = parsed.map(p=>{
+      let badgeClass = 'match-bad', badgeText = 'lejos';
+      if(p.deltaUm===null){ badgeClass='match-bad'; badgeText='inválido'; }
+      else if(p.deltaUm <= 30){ badgeClass='match-good'; badgeText='buen calce'; }
+      else if(p.deltaUm <= 80){ badgeClass='match-mid'; badgeText='aceptable'; }
+      return `<tr>
+        <td>${p.bcD_p.toFixed(2)} D</td>
+        <td>${p.dt.toFixed(2)} mm</td>
+        <td>${p.sagActual===null ? '—' : p.sagActual.toFixed(3)+' mm'}</td>
+        <td>${p.deltaUm===null ? '—' : p.deltaUm.toFixed(0)+' µm'} <span class="badge ${badgeClass}">${badgeText}</span></td>
+        <td>${p.pFinal_p===null ? '—' : (p.pFinal_p>=0?'+':'') + p.pFinal_p.toFixed(2) + ' D'}</td>
+      </tr>`;
+    }).join('');
+
+    document.getElementById('stockTableWrap').innerHTML = `<table>
+      <thead><tr><th>CB (D)</th><th>DT</th><th>Sagita resultante</th><th>Δ vs. sagita objetivo</th><th>Potencia a pedir</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+
+    document.getElementById('stockNote').textContent =
+      'Objetivo: ' + (state.sag*1000).toFixed(0) + ' µm. Umbrales de referencia: ≤30 µm buen calce, ≤80 µm aceptable, mayor a eso conviene reconsiderar. Ajustar criterio clínico según el diseño y el material.'
+      + (skipped>0 ? '  ·  ' + skipped + ' línea(s) no reconocida(s) y omitida(s).' : '')
+      + (outOfRange>0 ? '  ·  ' + outOfRange + ' línea(s) con CB fuera de 30–60 D omitida(s): la CB se ingresa en dioptrías, no en mm.' : '');
+
+    eyeData[currentEye].stockHTML = document.getElementById('stockTableWrap').innerHTML;
+    eyeData[currentEye].stockNote = document.getElementById('stockNote').textContent;
+  }
+
+  // ---------- Tema ----------
+  function applyTheme(theme){
+    document.documentElement.setAttribute('data-theme', theme);
+    try{ localStorage.setItem('rgp-calc-theme', theme); }catch(e){}
+    document.getElementById('themeToggle').textContent = theme === 'dark' ? '☀️' : '🌙';
+    if(state) renderDiagram(); // los colores del SVG dependen de las variables del tema
+  }
+
+  function initTheme(){
+    let saved = null;
+    try{ saved = localStorage.getItem('rgp-calc-theme'); }catch(e){}
+    if(saved !== 'light' && saved !== 'dark'){
+      saved = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    }
+    applyTheme(saved);
+  }
+
+  // ---------- Eventos ----------
+  document.getElementById('calcBtn').addEventListener('click', calcular);
+  document.getElementById('kFlat').addEventListener('input', function(){ sanitizePositiveDecimalInput(this); renderAstigLive(); });
+  document.getElementById('kSteep').addEventListener('input', function(){ sanitizePositiveDecimalInput(this); renderAstigLive(); });
+  document.getElementById('rx').addEventListener('input', function(){ sanitizeDecimalInput(this); renderPLive(); });
+  document.getElementById('vertex').addEventListener('input', function(){ sanitizePositiveDecimalInput(this); renderPLive(); });
+  document.getElementById('dhiv').addEventListener('input', function(){ sanitizePositiveDecimalInput(this); });
+  document.getElementById('refCyl').addEventListener('input', function(){ sanitizeDecimalInput(this); enforceNonPositive(this); renderAstigLive(); });
+  document.getElementById('altUpdateBtn').addEventListener('click', function(){ renderAlternatives(); renderMatrix(); });
+  document.getElementById('altTableWrap').addEventListener('click', function(e){
+    const pick = e.target.closest('.pick');
+    if(!pick) return;
+    const tr = pick.closest('tr[data-idx]');
+    if(!tr) return;
+    const item = lastAltItems[parseInt(tr.dataset.idx, 10)];
+    if(item) chooseLens(item, pick.dataset.variant);
+  });
+  document.getElementById('altMatrixWrap').addEventListener('click', function(e){
+    const td = e.target.closest('td.mx-cell');
+    if(!td) return;
+    const dtR = parseFloat(td.dataset.dt);
+    const bcD = parseFloat(td.dataset.bc);
+    if(!isNaN(dtR) && !isNaN(bcD)) chooseGridCell(dtR, bcD);
+  });
+  document.getElementById('subTabList').addEventListener('click', ()=> showAltSubTab('list'));
+  document.getElementById('subTabMatrix').addEventListener('click', ()=> showAltSubTab('matrix'));
+  document.getElementById('clearChosenBtn').addEventListener('click', function(){
+    chosenLens = null;
+    eyeData[currentEye].chosenLens = null;
+    document.getElementById('chosenPanel').style.display = 'none';
+    renderAlternatives();
+    renderMatrix();
+  });
+  document.getElementById('altFrom').addEventListener('input', function(){ sanitizePositiveDecimalInput(this); });
+  document.getElementById('altTo').addEventListener('input', function(){ sanitizePositiveDecimalInput(this); });
+  document.getElementById('altStep').addEventListener('input', function(){ sanitizePositiveDecimalInput(this); });
+  document.getElementById('altFrom').addEventListener('change', e=>{ e.target.dataset.userSet='1'; if(state){ renderAlternatives(); renderMatrix(); } });
+  document.getElementById('altTo').addEventListener('change', e=>{ e.target.dataset.userSet='1'; if(state){ renderAlternatives(); renderMatrix(); } });
+  document.getElementById('altStep').addEventListener('change', ()=>{ if(state){ renderAlternatives(); renderMatrix(); } });
+  document.getElementById('bcFrom').addEventListener('input', function(){ sanitizePositiveDecimalInput(this); });
+  document.getElementById('bcTo').addEventListener('input', function(){ sanitizePositiveDecimalInput(this); });
+  document.getElementById('bcStep').addEventListener('input', function(){ sanitizePositiveDecimalInput(this); });
+  document.getElementById('bcFrom').addEventListener('change', e=>{ e.target.dataset.userSet='1'; if(state) renderMatrix(); });
+  document.getElementById('bcTo').addEventListener('change', e=>{ e.target.dataset.userSet='1'; if(state) renderMatrix(); });
+  document.getElementById('bcStep').addEventListener('change', ()=>{ if(state) renderMatrix(); });
+  document.getElementById('stockBtn').addEventListener('click', evaluarStock);
+  document.getElementById('ozd').addEventListener('input', function(){ sanitizePositiveDecimalInput(this); });
+  document.getElementById('kIndex').addEventListener('input', function(){ sanitizePositiveDecimalInput(this); });
+  document.getElementById('tabOD').addEventListener('click', ()=> switchEye('OD'));
+  document.getElementById('tabOI').addEventListener('click', ()=> switchEye('OI'));
+  document.getElementById('clearBtn').addEventListener('click', clearFields);
+  document.getElementById('themeToggle').addEventListener('click', ()=>{
+    applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+
+  // Repone el "aumentar/disminuir" que type=number daba gratis, ahora que estos campos son texto.
+  function attachStepper(id, step){
+    const input = document.getElementById(id);
+    const wrap = document.createElement('div');
+    wrap.className = 'stepper-wrap';
+    input.parentNode.insertBefore(wrap, input);
+    wrap.appendChild(input);
+
+    const decimals = (step.toString().split('.')[1] || '').length;
+    function bump(delta){
+      const cur = parseFloat(input.value);
+      const next = parseFloat(((isNaN(cur) ? 0 : cur) + delta).toFixed(decimals));
+      input.value = next.toString();
+      input.dispatchEvent(new Event('input', {bubbles:true}));
+      input.dispatchEvent(new Event('change', {bubbles:true}));
+    }
+
+    // Mantener apretado repite: un bump inmediato, y a partir de los 400ms uno cada 80ms
+    // hasta soltar, salir del botón, o levantar el dedo (touch).
+    function makeRepeatable(btn, delta){
+      let timeoutId = null, intervalId = null;
+      function stop(){
+        if(timeoutId){ clearTimeout(timeoutId); timeoutId = null; }
+        if(intervalId){ clearInterval(intervalId); intervalId = null; }
+      }
+      function start(e){
+        e.preventDefault();
+        stop();
+        bump(delta);
+        timeoutId = setTimeout(() => { intervalId = setInterval(() => bump(delta), 80); }, 400);
+      }
+      btn.addEventListener('mousedown', start);
+      btn.addEventListener('touchstart', start, {passive:false});
+      ['mouseup','mouseleave','touchend','touchcancel'].forEach(evt => btn.addEventListener(evt, stop));
+    }
+
+    const up = document.createElement('button');
+    up.type = 'button'; up.className = 'stepper-btn up'; up.textContent = '▲';
+    up.setAttribute('aria-label','Aumentar');
+    makeRepeatable(up, step);
+
+    const down = document.createElement('button');
+    down.type = 'button'; down.className = 'stepper-btn down'; down.textContent = '▼';
+    down.setAttribute('aria-label','Disminuir');
+    makeRepeatable(down, -step);
+
+    wrap.appendChild(up);
+    wrap.appendChild(down);
+  }
+
+  // ---------- Inicialización ----------
+  attachStepper('kFlat', 0.05);
+  attachStepper('kSteep', 0.05);
+  attachStepper('dhiv', 0.1);
+  attachStepper('rx', 0.25);
+  attachStepper('refCyl', 0.25);
+  attachStepper('vertex', 0.5);
+  attachStepper('kIndex', 0.1);
+  attachStepper('ozd', 0.1);
+  attachStepper('altFrom', 0.1);
+  attachStepper('altTo', 0.1);
+  attachStepper('altStep', 0.1);
+  attachStepper('bcFrom', 0.25);
+  attachStepper('bcTo', 0.25);
+  attachStepper('bcStep', 0.25);
+
+  eyeData.OD.inputs = snapshotCurrentInputs();          // captura los valores por defecto del HTML
+  eyeData.OI.inputs = JSON.parse(JSON.stringify(eyeData.OD.inputs)); // OI arranca con la misma base
+  DEFAULT_INPUTS = JSON.parse(JSON.stringify(eyeData.OD.inputs));    // copia fija para "Limpiar campos"
+  updateEyeTabsUI();
+  initTheme();
+  renderPhilosophyTablesUI();
+  renderAstigLive();
+  renderPLive();
+})();
+</script>
+</body>
+</html>
